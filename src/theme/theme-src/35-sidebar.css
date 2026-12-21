@@ -1,0 +1,181 @@
+/* Sidebar: thread rows, search results, the provider ribbon. 18 Dec 2026.
+   Rows and results are rounded cards (12px curve, 2px edge) inset from the
+   dock edge. State changes only the edge: blue under the pointer, lavender for
+   the open thread or picked result, mauve for keyboard focus. Never a lit or
+   square full-width fill. Colours and timings: 10-tokens. */
+
+/* ---- Sidebar section separators: clean horizontal dividers below the search
+   bar and above the bottom icon bar, matching the dock edge colour. ---- */
+[data-slot="sidebar-inner"] > div > .w-full.shrink-0:has(button, input) {
+	border-bottom: 1px solid var(--t3-edge) !important;
+}
+[data-slot="sidebar-inner"] [data-slot="sidebar-footer"] {
+	border-top: 1px solid var(--t3-edge) !important;
+	padding-top: 8px !important;
+}
+
+/* ---- Thread rows and search results: one card look ---- */
+[data-testid="sidebar-row-card"],
+#sidebar-thread-search-results [role="option"] {
+	border: var(--t3-edge-w) solid var(--t3-edge) !important;
+	border-radius: var(--t3-row-r) !important;
+	overflow: hidden !important;
+	transition: border-color 140ms ease;
+}
+[data-testid="sidebar-row-card"]:hover,
+#sidebar-thread-search-results [role="option"]:hover {
+	border-color: var(--t3-edge-hover) !important;
+}
+[data-testid="sidebar-row-card"][aria-current="page"],
+#sidebar-thread-search-results [role="option"]:is([aria-selected="true"], [aria-current="page"]) {
+	border-color: var(--t3-edge-current) !important;
+}
+[data-testid="sidebar-row-card"]:focus-visible,
+#sidebar-thread-search-results [role="option"]:focus-visible {
+	border-color: var(--t3-edge-focus) !important;
+	box-shadow: none !important;
+}
+/* The stock hover and active fills (a lighter slate that painted square
+   under the edge) give way to the card fill in every state. */
+@layer theme {
+	html :is([data-testid="sidebar-row-card"], #sidebar-thread-search-results [role="option"]):not(#t3r) {
+		background-color: var(--t3-card) !important;
+		background-image: none !important;
+		background-clip: padding-box !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+}
+
+/* ---- Search results: no solid menu slab behind them (70-overlays leaves
+   this list out), cards sit inside the list instead of poking past it. ---- */
+#sidebar-thread-search-results {
+	gap: 4px;
+	padding-block: 2px;
+	overflow: visible;
+}
+#sidebar-thread-search-results [role="option"] {
+	margin-inline: 0 !important;
+	width: 100% !important;
+	max-width: 100%;
+}
+
+/* ---- "Working" shelf label: Mocha blue to mauve text. The id chain outweighs
+   the stock colour rule on .text-info-foreground. ---- */
+@layer theme {
+	html body [data-slot="sidebar-inner"] .text-info-foreground:not(#t3w):not(#t3w):not(#t3w) {
+		background-image: linear-gradient(135deg, #89b4fa, #cba6f7) !important;
+		-webkit-background-clip: text !important;
+		background-clip: text !important;
+		-webkit-text-fill-color: transparent !important;
+		color: transparent !important;
+	}
+}
+
+/* ---- Provider ribbon: a thin bar down each row's left edge in the colour of
+   the thread's current provider (Claude orange, Codex white, Gemini four
+   colours, others blue to mauve). It thickens under the pointer, grows in
+   when a thread opens, breathes on Working and Waiting rows, and a light
+   glint runs down it on the hovered and open rows. Only transform and
+   opacity move. Off: html[data-t3ribbon-off]. ---- */
+/* Search results carry no provider icon, so theirs is the house blue to
+   mauve. */
+@keyframes t3-ribbon-in {
+	from { opacity: 0.3; transform: scaleX(var(--t3-ribbon-hover-scale)) scaleY(0.15); }
+	to { opacity: 1; transform: scaleX(var(--t3-ribbon-hover-scale)) scaleY(1); }
+}
+@keyframes t3-ribbon-breathe {
+	0%, 100% { opacity: 1; }
+	50% { opacity: var(--t3-ribbon-breathe-lo); }
+}
+@keyframes t3-ribbon-shimmer {
+	0% { opacity: 0; transform: translateY(0%); }
+	20%, 80% { opacity: 0.72; }
+	100% { opacity: 0; transform: translateY(190%); }
+}
+
+/* The current provider is the one icon in the row's provider stack that is
+   not greyed out. */
+[data-testid="sidebar-row-card"]:has(svg[viewBox="0 0 256 257"]:not(.grayscale, .grayscale *)) {
+	--t3-ribbon-a: var(--t3-ribbon-claude-a);
+	--t3-ribbon-b: var(--t3-ribbon-claude-b);
+}
+[data-testid="sidebar-row-card"]:has(svg[viewBox="100 100 411 411"]:not(.grayscale, .grayscale *)) {
+	--t3-ribbon-a: var(--t3-ribbon-codex-a);
+	--t3-ribbon-b: var(--t3-ribbon-codex-b);
+}
+
+#sidebar-thread-search-results [role="option"] {
+	position: relative;
+}
+/* Since the 18 Dec T3 update the card text starts 10px in, right on the ribbon; give it room. */
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"] {
+	--sidebar-row-content-inset: 1.125rem;
+}
+html:not([data-t3ribbon-off]) :is([data-testid="sidebar-row-card"], #sidebar-thread-search-results [role="option"])::before {
+	content: "";
+	position: absolute;
+	inset: 7px auto 7px 4px;
+	z-index: 2;
+	width: var(--t3-ribbon-w);
+	border-radius: 999px;
+	background: linear-gradient(180deg, var(--t3-ribbon-a), var(--t3-ribbon-b));
+	box-shadow: 0 0 10px color-mix(in srgb, var(--t3-ribbon-a) 60%, transparent);
+	opacity: 0.95;
+	transform-origin: left center;
+	pointer-events: none;
+	transition: transform var(--t3-ribbon-hover-t) var(--t3-ribbon-ease), opacity var(--t3-ribbon-hover-t) ease;
+}
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:has(svg[viewBox="0 0 128 128"]:not(.grayscale, .grayscale *))::before {
+	background: linear-gradient(180deg,
+		var(--t3-ribbon-gemini-1) 0 22%, var(--t3-ribbon-gemini-2) 28% 47%,
+		var(--t3-ribbon-gemini-3) 53% 72%, var(--t3-ribbon-gemini-4) 78% 100%);
+}
+html:not([data-t3ribbon-off]) :is([data-testid="sidebar-row-card"]:is(:hover, [aria-current="page"]), #sidebar-thread-search-results [role="option"]:is(:hover, [aria-selected="true"]))::before {
+	opacity: 1;
+	transform: scaleX(var(--t3-ribbon-hover-scale));
+}
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"][aria-current="page"]::before {
+	animation: t3-ribbon-in var(--t3-ribbon-in-t) var(--t3-ribbon-ease) both;
+}
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:is([aria-label$=", Working"], [aria-label*=", Working,"], [aria-label$=", Waiting"], [aria-label*=", Waiting,"])::before {
+	animation: t3-ribbon-breathe var(--t3-ribbon-breathe-t) ease-in-out infinite;
+}
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"][aria-current="page"]:is([aria-label$=", Working"], [aria-label*=", Working,"], [aria-label$=", Waiting"], [aria-label*=", Waiting,"])::before {
+	animation: t3-ribbon-in var(--t3-ribbon-in-t) var(--t3-ribbon-ease) both,
+		t3-ribbon-breathe var(--t3-ribbon-breathe-t) ease-in-out var(--t3-ribbon-in-t) infinite;
+}
+/* The glint rides strictly inside the ribbon's top/bottom bounds (7px..bottom 7px)
+   so it never pokes above or below the coloured bar. */
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:is(:hover, [aria-current="page"]) > div:first-child::before {
+	content: "";
+	position: absolute;
+	top: 7px;
+	left: 4px;
+	z-index: 3;
+	width: calc(var(--t3-ribbon-w) * var(--t3-ribbon-hover-scale));
+	height: calc((100% - 14px) * 0.34);
+	border-radius: 999px;
+	background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.75), transparent);
+	pointer-events: none;
+	will-change: transform, opacity;
+	animation: t3-ribbon-shimmer var(--t3-ribbon-shimmer-t) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Still: nothing loops (the grow-in still plays once). */
+html[data-t3-still] :is([data-testid="sidebar-row-card"], #sidebar-thread-search-results [role="option"])::before {
+	animation-iteration-count: 1 !important;
+}
+html[data-t3-still] [data-testid="sidebar-row-card"] > div:first-child::before {
+	animation: none !important;
+	display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	:is([data-testid="sidebar-row-card"], #sidebar-thread-search-results [role="option"])::before {
+		animation: none !important;
+		transition: none !important;
+	}
+	[data-testid="sidebar-row-card"] > div:first-child::before {
+		display: none !important;
+	}
+}

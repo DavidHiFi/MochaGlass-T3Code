@@ -1,0 +1,56 @@
+/* Native glass (Warden only). 18 Dec 2026.
+
+   Windows draws blurred acrylic behind the whole window (t3-glass + Windhawk)
+   and marks <html data-window-material="windhawk">. The page then paints no
+   sheet of its own, so it is the same glass as the title strip. The docks get
+   a thin crust layer, rows and bubbles a thin base layer, so the blurred
+   desktop still shows through everything except pop-ups and the typing box.
+   Without the attribute (the laptop) none of this applies and the page stays
+   solid Mocha.
+   Settings: --t3glass-tint, --t3glass-dock, --t3glass-card in 10-tokens.
+   Off: html[data-t3glass-off], or Settings > Appearance > extend glass off. */
+
+/* Docks and cards switch to glass fills. */
+html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) {
+	--t3-gutter: transparent;
+	--t3-dock: rgb(17 17 27 / var(--t3glass-dock));
+	--t3-card: rgb(30 30 46 / var(--t3glass-card));
+}
+
+@layer theme {
+	/* The window: starts 100% clear at y=0 so it matches the native title bar
+	   blur with zero seam, then melts smoothly into --t3glass-tint over 140px.
+	   No CSS blur anywhere — the native acrylic already blurs. */
+	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) {
+		background: linear-gradient(to bottom, transparent 0, rgb(30 30 46 / var(--t3glass-tint)) 140px) !important;
+		--glass-blur: 0px !important;
+		--glass-saturation: 1 !important;
+		--app-chrome-background: transparent !important;
+		--toolbar-background: transparent !important;
+	}
+	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) :is(body, .bg-background, .bg-sidebar, [data-slot="sidebar-inset"]) {
+		background-color: transparent !important;
+		background-image: none !important;
+	}
+
+	/* Your own message bubbles: the thin card layer and the grey edge, not a
+	   light solid slab. */
+	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) .rounded-2xl.text-message-foreground {
+		background-color: var(--t3-card) !important;
+		box-shadow: inset 0 0 0 var(--t3-edge-w) var(--t3-edge) !important;
+	}
+
+	/* Settings cards on the glass. */
+	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) [data-slot="settings-group"] {
+		background-color: var(--t3-card) !important;
+		background-image: none !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+
+	/* Floating buttons over the chat: no blur of their own (speed). */
+	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) [data-slot="button"] {
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+}

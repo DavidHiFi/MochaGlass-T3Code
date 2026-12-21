@@ -1,0 +1,25 @@
+# Build output
+target/
+dist/
+build/
+out/
+bin/
+# the icon tool ships with the theme
+!src/addons/bin/
+!src/addons/bin/rcedit-x64.exe
+obj/
+node_modules/
+*.pdb
+
+# Local only
+.env
+.env.*
+*.log
+*.bak-*
+*.tmp
+.vs/
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store

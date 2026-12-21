@@ -1,0 +1,152 @@
+/* Floating docks: the left sidebar and the right panel float 8px in from the
+   window edges as rounded cards (16px curve, 2px grey edge, dock fill),
+   contents clipped to the curve. The header buttons move down and in by the
+   same 10px (gap + edge) so every top row lines up on one centre line.
+   18 Dec 2026. Shape and fill: 10-tokens. Off: html[data-t3dock-off]. */
+
+html:root:not([data-t3dock-off]) {
+	--t3-dock-in: calc(var(--t3-gap) + var(--t3-edge-w));
+	/* Fixed header buttons align to the docks' outer 8px top gap so their
+	   52px bar centres at y=34, dead level with the 52px floating header dock. */
+	--workspace-controls-top: var(--t3-gap);
+}
+
+/* ---- Left dock ---- */
+html:not([data-t3dock-off]) [data-slot="sidebar-container"] {
+	padding: var(--t3-gap);
+	border: 0;
+	background-color: var(--t3-gutter);
+}
+/* Hide the vertical hover line in the gutter between the floating left dock
+   and the chat column while keeping the resize handle draggable. */
+html:not([data-t3dock-off]) [data-slot="sidebar-rail"]::after,
+html:not([data-t3dock-off]) [data-slot="sidebar-rail"]:hover::after {
+	background-color: transparent !important;
+	opacity: 0 !important;
+}
+/* Keep the sidebar toggle button at the same inset in both expanded and
+   collapsed states so it sits cleanly inside the floating dock and never jumps. */
+html:not([data-t3dock-off]) [data-sidebar-control] {
+	translate: var(--t3-dock-in) 0;
+}
+
+/* ---- Right dock (diff, preview, subagents panel) ---- */
+html:not([data-t3dock-off]) [data-workspace-area="panel"] {
+	height: auto;
+	margin: var(--t3-gap) var(--t3-gap) var(--t3-gap) 0;
+}
+/* The fixed right-hand buttons step in with the dock while it is open. */
+html:not([data-t3dock-off]) [data-workspace-titlebar-controls]:has(~ [data-workspace-area="panel"]) {
+	translate: calc(var(--t3-dock-in) * -1) 0;
+}
+
+/* Fill, edge, curve and clip for all floating docks (left sidebar, right panel,
+   and top chat header). Layered and id-weighted so the glass pass (which clears
+   .bg-sidebar and .bg-background) cannot undo it. */
+@layer theme {
+	html:not([data-t3dock-off]) :is([data-slot="sidebar-inner"], [data-workspace-area="panel"], header[data-chat-header]):not(#t3d) {
+		background-color: var(--t3-dock) !important;
+		background-image: none !important;
+		background-clip: padding-box !important;
+		border: var(--t3-edge-w) solid var(--t3-edge) !important;
+		border-radius: var(--t3-dock-r) !important;
+		overflow: hidden !important;
+	}
+}
+
+/* ---- Chat header: floating rounded dock matching the left and right docks,
+   aligned on the same top line (8px gap). Keep the inline right-side controls
+   (details button when right panel is open) from double-counting the 8px top
+   offset while leaving the fixed [data-workspace-titlebar-controls] untouched. ---- */
+html:not([data-t3dock-off]) header[data-chat-header] {
+	margin: var(--t3-gap) var(--t3-gap) 4px 0 !important;
+	padding-top: 0 !important;
+	height: var(--workspace-topbar-height) !important;
+	min-height: var(--workspace-topbar-height) !important;
+	align-items: center !important;
+}
+html:not([data-t3dock-off]) [data-sidebar-state="collapsed"] header[data-chat-header] {
+	margin-left: var(--t3-gap) !important;
+}
+html:not([data-t3dock-off]) header[data-chat-header] > .absolute,
+html:not([data-t3dock-off]) header[data-chat-header] > div:has(button[aria-label="Toggle thread details panel"][data-slot="popover-trigger"]) {
+	top: 0 !important;
+	height: 100% !important;
+}
+html:not([data-t3dock-off]) [data-workspace-titlebar-controls]:not(:has(~ [data-workspace-area="panel"])) {
+	translate: calc(var(--t3-dock-in) * -1) 0;
+}
+
+/* ---- Header icon buttons (maximise, terminal, right panel, details):
+   fully round, hover fill included. ---- */
+[data-workspace-titlebar-controls] :is([data-slot="toggle"], [data-slot="popover-trigger"], [data-slot="button"]),
+[data-workspace-titlebar-controls] :is([data-slot="toggle"], [data-slot="popover-trigger"], [data-slot="button"])::before,
+[data-slot="sidebar-trigger"],
+[data-slot="sidebar-trigger"]::before {
+	border-radius: 999px !important;
+}
+
+/* ---- Thread details: the popup itself is an invisible frame; the card
+   inside is the solid rounded panel (its square frame showed behind the
+   card's corners). ---- */
+@layer theme {
+	html [data-slot="popover-popup"][data-workspace-area="details"]:not(#t3d) {
+		background: transparent !important;
+		border: 0 !important;
+		box-shadow: none !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+	html [data-workspace-area="details"] [data-thread-details-card]:not(#t3d) {
+		background-color: var(--t3-dock) !important;
+		background-image: none !important;
+		background-clip: padding-box !important;
+		border: var(--t3-edge-w) solid var(--t3-edge) !important;
+		border-radius: var(--t3-dock-r) !important;
+		overflow: hidden !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+}
+
+/* ---- Top-left riced app icon (injected by 62-brand-icon.js from self.T3ICON) ---- */
+html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh] {
+	width: 30px !important;
+	min-width: 30px !important;
+	height: 30px !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 9px !important;
+	overflow: visible !important;
+	outline: none !important;
+}
+html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh] > span {
+	display: none !important;
+}
+html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh] > img.t3l-brand-icon {
+	display: block !important;
+	width: 26px !important;
+	height: 26px !important;
+	border-radius: 26% !important;
+	filter: drop-shadow(0 1px 3px rgb(17 17 27 / 0.6)) drop-shadow(0 0 6px rgb(137 180 250 / 0.28)) !important;
+	transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease !important;
+	user-select: none !important;
+	pointer-events: none !important;
+}
+html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh]:hover > img.t3l-brand-icon {
+	transform: scale(1.08) !important;
+	filter: drop-shadow(-1px -1px 5px rgb(137 180 250 / 0.95)) drop-shadow(1px 1px 8px rgb(203 166 247 / 0.9)) brightness(1.08) !important;
+}
+html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh]:active > img.t3l-brand-icon {
+	transform: scale(0.95) !important;
+}
+
+/* ---- Scrollbars in the right dock stop short of its rounded floor. ---- */
+[data-workspace-area="panel"] ::-webkit-scrollbar-track {
+	margin-block: 18px !important;
+}

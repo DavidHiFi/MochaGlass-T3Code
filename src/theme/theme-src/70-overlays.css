@@ -1,0 +1,286 @@
+/* Pop-ups and settings: menus, dialogs, pickers and tooltips are solid (no
+   text through them), rounded containers clip their square inner fills,
+   settings cards and switches read clearly. 18 Dec 2026.
+   The sidebar search results list is not a pop-up: it stays on the dock
+   (35-sidebar). The thread details frame is handled in 30-docks. */
+
+@layer theme {
+	/* Solid pop-ups. Settings is a dialog too and also carries .bg-background,
+	   which the glass pass clears, hence the id weight. */
+	html :is(
+		[data-slot="dialog-popup"], [data-slot="alert-dialog-popup"], [data-slot="command-dialog-popup"],
+		[data-slot="menu-popup"], [data-slot="popover-popup"], [data-slot="combobox-popup"],
+		[data-slot="select-popup"], [data-slot="tooltip-popup"], [data-slot="preview-card-popup"],
+		[role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]
+	):not(#sidebar-thread-search-results, [data-workspace-area="details"], [class*="--media-width"]):not(#t3g),
+	html :is(
+		[data-slot="menu-popup"], [data-slot="popover-popup"], [data-slot="combobox-popup"],
+		[data-slot="select-popup"], [role="menu"], [role="listbox"]
+	):not(#sidebar-thread-search-results, [data-workspace-area="details"]) .dropdown-glass:not(#t3g) {
+		background-color: var(--t3-pop) !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+	/* Notifications & toasts (anchored and viewport): deep frosted Mocha glass
+	   so background text never reads through while keeping a clean glassy sheen.
+	   Covers [data-slot="toast-popup"] (actual T3 toast card) plus legacy hooks. */
+	html :is(
+		[data-slot="toast-popup"],
+		[data-slot="toast-viewport"] .dropdown-glass,
+		[data-slot="toast-viewport-anchored"] .dropdown-glass,
+		[data-slot="toast-root"],
+		[role="status"].dropdown-glass,
+		[role="alert"].dropdown-glass
+	):not(#t3g) {
+		background-color: rgb(24 24 37 / 0.90) !important;
+		background-image: linear-gradient(160deg, rgb(137 180 250 / 0.06), rgb(203 166 247 / 0.04) 50%, transparent) !important;
+		-webkit-backdrop-filter: blur(28px) saturate(1.35) !important;
+		backdrop-filter: blur(28px) saturate(1.35) !important;
+		border: var(--t3-edge-w) solid var(--t3-edge) !important;
+		border-radius: 14px !important;
+		box-shadow: 0 16px 40px rgb(0 0 0 / 0.56), inset 0 1px 0 rgb(205 214 244 / 0.08) !important;
+		overflow: visible !important;
+		background-clip: padding-box !important;
+	}
+	/* Tooltips across the board: riced frosted Mocha mantle with crisp blue-mauve
+	   accent edge instead of dull flat grey boxes. */
+	html :is([data-slot="tooltip-popup"], [role="tooltip"]):not(#t3g) {
+		background-color: rgb(24 24 37 / 0.94) !important;
+		background-image: linear-gradient(135deg, rgb(137 180 250 / 0.08), rgb(203 166 247 / 0.06)) !important;
+		-webkit-backdrop-filter: blur(18px) saturate(1.3) !important;
+		backdrop-filter: blur(18px) saturate(1.3) !important;
+		border: 1.5px solid #585b70 !important;
+		border-radius: 10px !important;
+		color: #cdd6f4 !important;
+		box-shadow: 0 10px 28px rgb(0 0 0 / 0.52), 0 0 0 1px rgb(137 180 250 / 0.14) !important;
+	}
+	/* The dialog scrim dims only. */
+	html .dialog-backdrop {
+		background-color: rgb(17 17 27 / 0.72) !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+	/* Expanded image/media lightbox: remove the solid opaque slab and put a
+	   heavily blurred frosted Mocha glass backdrop behind the image. Blurring
+	   #root directly guarantees real frosted glass even on transparent Windows
+	   acrylic windows where fixed backdrop-filter can be skipped by Chromium. */
+	html [data-slot="dialog-popup"][class*="--media-width"]:not(#t3g) {
+		background-color: transparent !important;
+		border-color: transparent !important;
+		box-shadow: none !important;
+	}
+	html:has([data-slot="dialog-popup"][class*="--media-width"]) [data-slot="dialog-backdrop"]:not(#t3g) {
+		background-color: rgb(17 17 27 / 0.48) !important;
+		-webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+		backdrop-filter: blur(20px) saturate(1.3) !important;
+	}
+	body:has([data-slot="dialog-popup"][class*="--media-width"]) #root {
+		filter: blur(16px) saturate(1.2) !important;
+	}
+}
+
+/* Rounded pop-ups clip footers and hover fills that ran square past their
+   corners (model picker footer, settings select lists). Inner lists still
+   scroll; submenus open outside. */
+[data-slot="dialog-popup"]:not([class*="--media-width"]),
+[data-slot="popover-popup"],
+[data-slot="menu-popup"],
+[data-slot="combobox-popup"],
+[data-slot="select-popup"],
+[data-slot="select-popup"] .dropdown-glass,
+[role="menu"],
+[role="listbox"]:not(#sidebar-thread-search-results) {
+	overflow: hidden !important;
+}
+[data-slot="dialog-popup"][class*="--media-width"] {
+	overflow: visible !important;
+}
+/* Smooth 16px rounded frame on the image/video wrapper (replaces stock 8px
+   rounded-lg + ring-1 that stuck out behind the corners). */
+[data-slot="dialog-popup"][class*="--media-width"] :is(.rounded-lg, div:has(> img), div:has(> video)) {
+	border-radius: var(--t3-dock-r) !important;
+	overflow: hidden !important;
+	background-color: transparent !important;
+	background-clip: padding-box !important;
+	border: var(--t3-edge-w) solid var(--t3-edge) !important;
+	box-shadow: 0 28px 80px rgb(0 0 0 / 0.6) !important;
+}
+[data-slot="dialog-popup"][class*="--media-width"] :is(img, video) {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+/* Options inside pop-up lists: a curve that fits inside the pop-up's. */
+[role="listbox"]:not(#sidebar-thread-search-results) [role="option"] {
+	border-radius: 8px !important;
+	overflow: hidden !important;
+}
+/* Settings dialog scrollbar stops short of the 16px corners. */
+[data-slot="dialog-popup"] .topbar-scroll-fade::-webkit-scrollbar-track {
+	margin-block: 14px;
+}
+
+/* ---- Settings cards: rounded, edged, no square wrapper fill behind the
+   curve. ---- */
+[data-slot="settings-group"] {
+	overflow: hidden !important;
+	background-clip: padding-box !important;
+	border: var(--t3-edge-w) solid var(--t3-edge) !important;
+	border-radius: 12px !important;
+}
+[data-slot="settings-row"]:first-child {
+	border-radius: 12px 12px 0 0 !important;
+}
+[data-slot="settings-row"]:last-child {
+	border-radius: 0 0 12px 12px !important;
+}
+
+/* ---- Switches: grey edge on the track, Mocha blue when on, and a knob
+   that shows on both track colours (the stock knob is .bg-background, which
+   the glass pass clears). ---- */
+[data-slot="switch"] {
+	box-shadow: inset 0 0 0 var(--t3-edge-w) var(--t3-edge) !important;
+}
+[data-slot="switch"]:focus-visible {
+	box-shadow: inset 0 0 0 var(--t3-edge-w) var(--t3-edge-hover) !important;
+}
+/* Fills sit in the theme layer: the glass pass clears .bg-background there,
+   and a layered !important beats any plain one. */
+@layer theme {
+	html :is([data-slot="switch"], [role="switch"])[data-checked]:not(#t3s) {
+		background-color: #89b4fa !important;
+	}
+	html [data-slot="switch-thumb"][data-checked]:not(#t3s) {
+		background-color: #11111b !important;
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.5) !important;
+	}
+	html [data-slot="switch-thumb"][data-unchecked]:not(#t3s) {
+		background-color: #cdd6f4 !important;
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.5) !important;
+	}
+}
+
+/* ---- Model / provider picker: subtle Mocha rice, taller so all providers
+   sit in view without scrolling, and hover marquee support for overflowing
+   agent/model names (driven by 65-picker-marquee.js).
+   Off switch: html[data-t3picker-off]. ---- */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] {
+	border: var(--t3-edge-w) solid var(--t3-edge) !important;
+	border-radius: var(--t3-dock-r) !important;
+	box-shadow: 0 20px 52px rgb(0 0 0 / 0.58), 0 0 0 1px rgb(137 180 250 / 0.10), inset 0 1px 0 rgb(205 214 244 / 0.08) !important;
+	background-clip: padding-box !important;
+}
+@layer theme {
+	/* Clean deep frosted Mocha glass on the model picker: glassy depth without
+	   letting background text read through. */
+	html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"]:not(#t3p) {
+		background-color: rgb(24 24 37 / 0.88) !important;
+		background-image: linear-gradient(155deg, rgb(137 180 250 / 0.05), rgb(203 166 247 / 0.04) 55%, transparent) !important;
+		-webkit-backdrop-filter: blur(26px) saturate(1.35) !important;
+		backdrop-filter: blur(26px) saturate(1.35) !important;
+	}
+}
+/* Taller body so all providers fit on the left rail without scrolling,
+   still capped to available viewport height on small windows. */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] .h-86\.5 {
+	height: min(var(--t3-picker-h, 440px), calc(var(--available-height, 640px) - 52px)) !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] .max-w-90 {
+	max-width: min(var(--t3-picker-w, 392px), calc(100vw - 220px)) !important;
+}
+/* Left providers rail: subtle mantle tone, clean edge, blue-to-mauve active bar. */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"] {
+	background-color: var(--t3-mantle) !important;
+	border-right: 1px solid var(--t3-edge) !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"] button {
+	border: 1.5px solid transparent !important;
+	border-radius: 8px !important;
+	transition: border-color 140ms ease, transform 140ms ease !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"] button:hover {
+	border-color: var(--t3-edge-hover) !important;
+	background-color: rgb(137 180 250 / 0.08) !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"] button:is([aria-pressed="true"], [data-active="true"], [data-selected="true"]) {
+	border-color: var(--t3-edge-current) !important;
+	background-color: rgb(180 190 254 / 0.10) !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"] .bg-primary {
+	right: 1px !important;
+	background: linear-gradient(180deg, #89b4fa, #cba6f7) !important;
+	box-shadow: 0 0 8px rgb(137 180 250 / 0.55) !important;
+}
+/* Right-hand Reasoning / Edits option buttons: match Mocha subtle edge + tint,
+   rounded inside their container with no square grey wash. */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="listbox"] button,
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] .w-48 button {
+	border: 1.5px solid transparent !important;
+	border-radius: 8px !important;
+	transition: border-color 140ms ease, background-color 140ms ease !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] .w-48 button:hover {
+	border-color: var(--t3-edge-hover) !important;
+	background-color: rgb(137 180 250 / 0.08) !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] .w-48 button:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [data-active="true"], .bg-accent) {
+	border-color: var(--t3-edge-current) !important;
+	background-color: rgb(180 190 254 / 0.10) !important;
+}
+/* Column dividers & subtle glassy column tinting over the frosted picker. */
+@layer theme {
+	html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] :is(.bg-muted\/40, .bg-muted\/30):not(#t3p) {
+		background-color: rgb(30 30 46 / 0.48) !important;
+	}
+	html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"]:not(#t3p),
+	html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] > [data-slot="popover-viewport"] > div > div > div:last-child:not(#t3p) {
+		background-color: rgb(17 17 27 / 0.56) !important;
+	}
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] :is(.border-border\/70, .border-border) {
+	border-color: var(--t3-edge) !important;
+}
+/* Model option rows & reasoning effort rows: clean edge on hover/highlight/selected. */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="option"] {
+	border: 1.5px solid transparent !important;
+	border-radius: 8px !important;
+	background-color: transparent !important;
+	transition: border-color 140ms ease !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="option"]:is(:hover, [data-highlighted]) {
+	border-color: var(--t3-edge-hover) !important;
+	background-color: rgb(137 180 250 / 0.06) !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="option"][aria-selected="true"] {
+	border-color: var(--t3-edge-current) !important;
+	background-color: rgb(180 190 254 / 0.08) !important;
+}
+/* Keyboard shortcut pills (Ctrl+1..) & footer controls. */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] kbd {
+	background-color: var(--t3-mantle) !important;
+	border: 1px solid var(--t3-edge) !important;
+	border-radius: 6px !important;
+	color: #bac2de !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="radiogroup"] {
+	background-color: var(--t3-pop) !important;
+	border: 1px solid var(--t3-edge) !important;
+	border-radius: 8px !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="radio"][aria-checked="true"] {
+	background-color: rgb(137 180 250 / 0.16) !important;
+	color: #cdd6f4 !important;
+}
+/* Active marquee label: clip instead of ellipsis so horizontal scrollLeft
+   reveals the full model name cleanly without touching React DOM children. */
+[data-slot="popover-popup"][aria-label="Choose model"] [data-t3-mq-active="1"] {
+	text-overflow: clip !important;
+	overflow-x: hidden !important;
+	white-space: nowrap !important;
+}
+
+/* ---- Speed: stock buttons ask for their own GPU layer at rest (~45 of
+   them); the press animation still runs without it. ---- */
+[data-slot="button"],
+[data-slot="sidebar-trigger"] {
+	will-change: auto !important;
+}

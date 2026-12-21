@@ -1,0 +1,148 @@
+/* Chat: typing box, banners above it, context strip under it, chat scrollbar.
+   18 Dec 2026. 40-glow draws the provider glow round the typing box and
+   overrides some edges here with stronger rules, so keep these selectors light.
+   Off: delete this file. */
+
+/* ---- Typing box: one solid mantle fill, rounded all round, inner fills
+   clipped to the curve. No blur behind an opaque box (speed). ---- */
+[data-slot="composer-shell"],
+[data-slot="composer-shell"]::before,
+[data-slot="composer-host"]::before {
+	border-radius: var(--t3-dock-r) !important;
+}
+[data-chat-composer-main-surface] {
+	border-radius: var(--t3-dock-r) !important;
+	overflow: hidden !important;
+}
+@layer theme {
+	html [data-chat-composer-main-surface] {
+		background-color: var(--t3-mantle) !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+	/* Overlay grey, not #45475a: the darker edge vanished on the glass. */
+	html [data-chat-composer-main-surface]::after {
+		border: var(--t3-edge-w) solid #6c7086 !important;
+		border-radius: inherit !important;
+	}
+	html [data-slot="composer-shell"]:focus-within [data-chat-composer-main-surface]::after {
+		border-color: var(--t3-edge-hover) !important;
+	}
+}
+
+/* ---- Banners (stash tab, update bar, approvals): stock tucks them 1rem
+   behind the typing box, slicing their bottom rows off. Untucked: they sit
+   whole above the box, same fill and edge. ---- */
+[data-slot="composer-banner-attachment"] {
+	margin-bottom: 0 !important;
+}
+[data-slot="composer-banner"] {
+	position: relative !important;
+	margin-bottom: 6px !important;
+	--chat-composer-attachment-overlap: 0px !important;
+}
+[data-slot="composer-banner"]::after {
+	display: none !important;
+	height: 0 !important;
+}
+@layer theme {
+	html [data-slot="composer-banner"] {
+		position: relative !important;
+		--chat-composer-attachment-overlap: 0px !important;
+	}
+	html [data-slot="composer-banner"]::after {
+		display: none !important;
+		height: 0 !important;
+	}
+	html [data-slot="composer-banner"]::before {
+		background-color: var(--t3-mantle) !important;
+		border: var(--t3-edge-w) solid #6c7086 !important;
+		border-radius: var(--t3-dock-r) !important;
+		top: 0 !important;
+		bottom: 0 !important;
+		height: auto !important;
+		-webkit-mask: none !important;
+		mask: none !important;
+		-webkit-mask-image: none !important;
+		mask-image: none !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+	html [data-slot="composer-shell"]:focus-within [data-slot="composer-banner"]::before {
+		border-color: var(--t3-edge-hover) !important;
+	}
+}
+
+/* ---- Context strip under the box (environment, branch, access) ---- */
+[data-slot="composer-context-strip"] {
+	background-color: var(--t3-mantle) !important;
+	background-clip: padding-box !important;
+	border: var(--t3-edge-w) solid #6c7086 !important;
+	border-radius: var(--t3-dock-r) !important;
+	overflow: hidden !important;
+}
+[data-slot="composer-shell"]:focus-within [data-slot="composer-context-strip"] {
+	border-color: var(--t3-edge-hover) !important;
+}
+
+/* ---- Dull/light chat bubbles, inline chips & code pills: cohesive Mocha
+   base/mantle with crisp edges instead of flat light-grey washes. ---- */
+[data-workspace-area="conversation"] :is(code:not(pre code), [data-slot="badge"]) {
+	background-color: var(--t3-mantle) !important;
+	border: 1px solid var(--t3-edge) !important;
+	border-radius: 6px !important;
+}
+[data-workspace-area="conversation"] .rounded-2xl.text-message-foreground {
+	border-radius: 14px !important;
+}
+
+/* ---- Global Mocha blue-to-mauve scrollbars, aligned cleanly inside floating
+   docks and chat panes so no thumb ever protrudes past a rounded floor. ---- */
+* {
+	scrollbar-width: auto;
+	scrollbar-color: auto;
+}
+::-webkit-scrollbar {
+	width: 6px !important;
+	height: 6px !important;
+	background: transparent !important;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+::-webkit-scrollbar-thumb {
+	background: linear-gradient(180deg, #89b4fa, #cba6f7) !important;
+	border-radius: 999px !important;
+	border: 0 !important;
+}
+::-webkit-scrollbar-thumb:horizontal {
+	background: linear-gradient(90deg, #89b4fa, #cba6f7) !important;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: linear-gradient(180deg, #b4befe, #f5c2e7) !important;
+}
+::-webkit-scrollbar-thumb:horizontal:hover {
+	background: linear-gradient(90deg, #b4befe, #f5c2e7) !important;
+}
+[data-slot="scroll-area-thumb"] {
+	background: linear-gradient(180deg, #89b4fa, #cba6f7) !important;
+	border-radius: 999px !important;
+}
+[data-slot="scroll-area-thumb"]:hover {
+	background: linear-gradient(180deg, #b4befe, #f5c2e7) !important;
+}
+/* Align chat & pane scrollbars to stop cleanly above the floating dock floor
+   (8px dock gap + 16px corner radius = 24px+ clearance). */
+.messages-timeline-scroll::-webkit-scrollbar-track {
+	margin-top: 8px !important;
+	margin-bottom: 26px !important;
+}
+[data-slot="sidebar-inner"] ::-webkit-scrollbar-track {
+	margin-block: 14px !important;
+}
+[data-slot="popover-popup"] ::-webkit-scrollbar-track {
+	margin-block: 10px !important;
+}

@@ -1,0 +1,123 @@
+/* Mocha Glass: settings and colours. 18 Dec 2026, docks pass.
+
+   Every knob of this look lives here. To change one, override it on html:root
+   in a later file; delete the override to reset.
+
+   Files (built in name order into the mocha-glass theme by build_theme.py):
+     10-tokens    this file: settings, colours, readable grey text
+     20-glass     Warden only: page clear over the native acrylic
+     25-chat      typing box, banners, chat scrollbar
+     30-docks     floating left sidebar and right panel, header line-up
+     35-sidebar   thread rows, search results, provider ribbon
+     40-glow      provider glow round the typing box (separate owner)
+     45-motion    thread switch and typing motion (separate owner)
+     70-overlays  solid menus, dialogs, settings cards, switches
+
+   Switches (attributes on <html>):
+     data-window-material="windhawk"  Warden's native glass is on: the page and
+                                      docks go see-through over the acrylic.
+                                      Without it (the laptop) the page is solid
+                                      Mocha with the same docks.
+     data-t3glass-off     solid page even with native glass
+     data-t3dock-off      stock edge-to-edge sidebar and right panel
+     data-t3ribbon-off    no provider ribbon on thread rows
+     data-t3-still        stop every endless animation in these files (ribbon
+                          breathe and shimmer); build_theme.py --foxtrot bakes
+                          it on for the laptop
+   Everything moving also stops under prefers-reduced-motion. */
+
+html:root {
+	/* ---- Shape ---- */
+	--t3-gap: 8px;                 /* space between a dock and the window edge */
+	--t3-edge-w: 2px;              /* every edge */
+	--t3-dock-r: 16px;             /* docks, cards, pop-ups */
+	--t3-row-r: 12px;              /* thread rows and search results */
+
+	/* ---- Edges: state changes the edge, never the fill ---- */
+	--t3-edge: #45475a;            /* at rest */
+	--t3-edge-hover: #89b4fa;      /* pointer over it */
+	--t3-edge-current: #b4befe;    /* the open thread, the picked search result */
+	--t3-edge-focus: #cba6f7;      /* keyboard focus */
+
+	/* ---- Fills (solid Mocha; 20-glass swaps dock and card for glass) ---- */
+	--t3-mantle: #181825;
+	--t3-gutter: #1e1e2e;           /* page showing round the docks */
+	--t3-dock: #181825;            /* left and right docks */
+	--t3-card: #1e1e2e;            /* thread rows, search results, bubbles */
+	--t3-pop: #1e1e2e;             /* menus, dialogs, tooltips, details card */
+
+	/* ---- Glass strengths, used only with native glass (0 clear, 1 solid) ---- */
+	--t3glass-tint: 0.22;          /* darker Mocha base over the whole page so text reads clearly */
+	--t3glass-dock: 0.48;          /* crust over all three docks (left, top, right), synced */
+	--t3glass-card: 0.42;          /* base over rows and bubbles */
+
+	/* ---- Provider ribbon on thread rows ---- */
+	--t3-ribbon-w: 4px;
+	--t3-ribbon-hover-scale: 1.34; /* how much it thickens under the pointer */
+	--t3-ribbon-hover-t: 180ms;
+	--t3-ribbon-in-t: 360ms;       /* grow-in when a thread opens */
+	--t3-ribbon-breathe-t: 4.2s;   /* Working and Waiting rows */
+	--t3-ribbon-breathe-lo: 0.45;
+	--t3-ribbon-shimmer-t: 2.8s;   /* hovered and open rows */
+	--t3-ribbon-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+	--t3-ribbon-a: #89b4fa;        /* other providers: Mocha blue to mauve */
+	--t3-ribbon-b: #cba6f7;
+	--t3-ribbon-claude-a: #e8762f;
+	--t3-ribbon-claude-b: #ffab66;
+	--t3-ribbon-codex-a: #dfe7ff;
+	--t3-ribbon-codex-b: #ffffff;
+	--t3-ribbon-gemini-1: #4285f4;
+	--t3-ribbon-gemini-2: #ea4335;
+	--t3-ribbon-gemini-3: #fbbc05;
+	--t3-ribbon-gemini-4: #34a853;
+
+	/* ---- Model / provider picker (70-overlays + 65-picker-marquee.js) ---- */
+	--t3-picker-h: 440px;          /* tall enough for all providers in the left rail without scrolling */
+	--t3-picker-w: 392px;          /* slightly wider left+models pane so long model names breathe */
+	--t3-picker-marquee-speed: 38; /* px/s horizontal auto-scroll on hovered overflowing model names */
+	--t3-picker-marquee-pause: 950;/* ms pause at end before gliding back */
+
+	/* ---- Readable grey text: at least 4.5:1 on bare glass ----
+	   Stock #a6adc8 / #9399b2 measured 3.64:1 on the glass (owner's window,
+	   18 Dec). T3 lifts these 25% toward white, so these land at 5.1-5.3:1. */
+	--muted-foreground: #bac2de;
+	--sidebar-muted-foreground: #bac2de;
+	--placeholder: #bac2de;
+	--secondary-label: #b4bcd8;
+	--icon-muted: #b4bcd8;
+
+	/* ---- Galaxy art (sidebar top and send button): blue to mauve ---- */
+	--stage-night-bottom: #262d41;
+	--stage-night-mid: #42445f;
+	--stage-night-top: #5d5078;
+	--stage-night-glow-highlight: #cba6f7;
+	--stage-night-glow-secondary: #89b4fa;
+	--stage-night-highlight: #89b4fa;
+	--stage-night-secondary: #cba6f7;
+	--stage-night-tertiary: #cba6f7;
+	--stage-night-line: #b4befe;
+	--stage-night-sparkle: #f5c2e7;
+}
+
+/* Faded grey text classes (/50 to /90) drop under 4.5:1 on the glass, so they
+   use the full grey. Same layer and weight as T3's own classes and later, so
+   hover colours (higher weight) still win. Fainter ones (/30 to /45) are
+   separators and placeholders for empty slots and stay faint. */
+@layer utilities {
+	.text-muted-foreground\/50, .text-muted-foreground\/55, .text-muted-foreground\/60,
+	.text-muted-foreground\/65, .text-muted-foreground\/70, .text-muted-foreground\/72,
+	.text-muted-foreground\/75, .text-muted-foreground\/80, .text-muted-foreground\/85,
+	.text-muted-foreground\/90 {
+		color: var(--contrast-muted-foreground);
+	}
+	.text-sidebar-muted-foreground\/75, .text-sidebar-muted-foreground\/80 {
+		color: var(--contrast-sidebar-muted-foreground);
+	}
+	.text-secondary-label\/70 {
+		color: var(--contrast-secondary-label);
+	}
+	.placeholder\:text-muted-foreground\/60::placeholder,
+	.placeholder\:text-muted-foreground\/70::placeholder {
+		color: var(--contrast-muted-foreground);
+	}
+}

@@ -1,0 +1,71 @@
+/* Switch and typing motion, 18 Dec 2026, from the Neon theme's switch motion
+   and composer motion. Only opacity and transform move.
+
+   Thread switch: the chat slides up and fades in, the newly picked sidebar row
+   slides in from the left. ~\.t3\local-ui.d\60-switch-motion.js replays it when
+   T3 reuses the same chat view for the next thread.
+   Typing: ~\.t3\local-ui.d\60-composer-motion.js drops each letter in as a
+   small glass key and breaks a deleted letter into dust. This file only hides
+   the real letter while its copy is falling.
+
+   Settings (override on html:root in a later file; delete the override to reset):
+     --t3switch-thread   chat fade-in time            default 240ms
+     --t3switch-rise     how far the chat rises       default 16px
+     --t3switch-from     chat opacity at the start    default 0.28
+     --t3switch-row      sidebar row slide time       default 200ms
+     --t3switch-nudge    how far the row slides       default -5px
+     --t3type-tint       glass key colour             default Mocha mauve
+     --t3type-speed      typing motion speed, 1 = normal (2 twice as fast)
+   Off: html[data-t3switch-off] (switch motion), html[data-t3type-off] (typing
+   motion). Both stop under reduced motion. */
+
+html:root {
+	--t3switch-thread: 240ms;
+	--t3switch-rise: 16px;
+	--t3switch-from: 0.28;
+	--t3switch-row: 200ms;
+	--t3switch-nudge: -5px;
+	--t3switch-ease: cubic-bezier(.2, .74, .22, 1);
+	--t3type-tint: #cba6f7;
+	--t3type-speed: 1;
+}
+
+@keyframes t3-thread-in {
+	from { opacity: var(--t3switch-from); translate: 0 var(--t3switch-rise); }
+	to { opacity: 1; translate: 0 0; }
+}
+@keyframes t3-row-in {
+	from { opacity: 0.58; translate: var(--t3switch-nudge) 0; }
+	to { opacity: 1; translate: 0 0; }
+}
+
+html:not([data-t3switch-off]) [data-sidebar-row][aria-current="page"],
+html:not([data-t3switch-off]) [data-testid="sidebar-draft-row"][aria-current="page"],
+html:not([data-t3switch-off]) [data-slot="sidebar-content"] [role="option"][aria-current="page"] {
+	animation: t3-row-in var(--t3switch-row) cubic-bezier(.2, .8, .22, 1);
+}
+html:not([data-t3switch-off]) [data-workspace-area="conversation"] .messages-timeline-scroll {
+	animation: t3-thread-in var(--t3switch-thread) var(--t3switch-ease);
+}
+/* The replay helper flips this on and off to restart the fade on a reused view. */
+.messages-timeline-scroll[data-t3-rearm] { animation-name: none !important; }
+
+/* Falling letters: the real letter hides while its glass copy falls. */
+[data-chat-composer-form] .composer-tiptap {
+	--t3-motion-edge: var(--t3type-tint);
+}
+[data-chat-composer-form] .composer-tiptap ::highlight(t3-letter-in-flight),
+[data-chat-composer-form] .composer-tiptap::highlight(t3-letter-in-flight) {
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html:not([data-t3switch-off]) [data-sidebar-row][aria-current="page"],
+	html:not([data-t3switch-off]) [data-testid="sidebar-draft-row"][aria-current="page"],
+	html:not([data-t3switch-off]) [data-slot="sidebar-content"] [role="option"][aria-current="page"],
+	html:not([data-t3switch-off]) [data-workspace-area="conversation"] .messages-timeline-scroll {
+		animation: none;
+	}
+}
