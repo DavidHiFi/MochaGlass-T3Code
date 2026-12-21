@@ -182,10 +182,10 @@ html:not([data-t3glow-off]) [data-slot="composer-shell"] [data-slot="composer-ba
 /* ---- Top-left Nightly version badge: clean, blazing-fast Mocha blue-to-mauve
    animated glow & GPU-composited sheen sweep (1.35s). Off: data-t3-still / reduced motion. ---- */
 @keyframes t3-vbadge-sweep {
-	0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
-	15% { opacity: 0.9; }
-	55% { transform: translateX(260%) skewX(-18deg); opacity: 0.9; }
-	65%, 100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+	0% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+	12% { opacity: 0.85; }
+	52% { transform: translateX(250%) skewX(-18deg); opacity: 0.85; }
+	60%, 100% { transform: translateX(250%) skewX(-18deg); opacity: 0; }
 }
 @keyframes t3-vbadge-pulse {
 	0%, 100% { opacity: 0.55; }
@@ -195,32 +195,33 @@ html:not([data-t3glow-off]) [data-slot="composer-shell"] [data-slot="composer-ba
 	html:not([data-t3glow-off]) [data-t3local-version]:not(#t3v) {
 		position: relative !important;
 		overflow: hidden !important;
-		border: 1.5px solid transparent !important;
+		display: inline-flex !important;
+		align-items: center !important;
+		height: 18px !important;
+		border: 1px solid transparent !important;
 		border-radius: 999px !important;
 		padding-inline: 8px !important;
 		background:
-			linear-gradient(135deg, rgb(24 24 37 / 0.92), rgb(30 30 46 / 0.92)) padding-box,
+			linear-gradient(135deg, rgb(24 24 37 / 0.72), rgb(30 30 46 / 0.72)) padding-box,
 			linear-gradient(110deg, #89b4fa, #b4befe, #cba6f7, #89b4fa) border-box !important;
 		color: #cdd6f4 !important;
 		box-shadow:
-			0 0 10px -1px rgb(137 180 250 / 0.45),
-			0 0 18px -3px rgb(203 166 247 / 0.40) !important;
+			0 0 7px -2px rgb(137 180 250 / 0.5),
+			0 0 12px -5px rgb(203 166 247 / 0.45) !important;
 	}
 	html:not([data-t3glow-off]):not([data-t3-still]) [data-t3local-version]:not(#t3v)::before {
 		content: "" !important;
 		position: absolute !important;
 		inset: -2px auto -2px 0 !important;
-		width: 42% !important;
-		background: linear-gradient(90deg, transparent, rgb(137 180 250 / 0.36), rgb(245 194 231 / 0.42), transparent) !important;
+		width: 30% !important;
+		background: linear-gradient(90deg, transparent, rgb(137 180 250 / 0.22), rgb(245 194 231 / 0.28), transparent) !important;
 		pointer-events: none !important;
 		will-change: transform, opacity !important;
-		animation: t3-vbadge-sweep 1.35s cubic-bezier(0.25, 0.8, 0.25, 1) infinite !important;
+		animation: t3-vbadge-sweep 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) infinite !important;
 	}
-	/* Subtle provider-coloured outer accent on the floating top chat header dock. */
-	html:not([data-t3glow-off]) header[data-chat-header]:not(#t3h) {
-		box-shadow:
-			0 0 14px -4px rgb(from var(--t3glow-1) r g b / 0.28),
-			0 0 22px -6px rgb(from var(--t3glow-3) r g b / 0.22) !important;
+	/* Header dock: no glow of any kind. Only the plain dock edge from 30-docks. */
+	html header[data-chat-header]:not(#t3h) {
+		box-shadow: none !important;
 	}
 }
 

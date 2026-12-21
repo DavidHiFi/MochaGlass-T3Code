@@ -4,6 +4,18 @@
    the open thread or picked result, mauve for keyboard focus. Never a lit or
    square full-width fill. Colours and timings: 10-tokens. */
 
+/* ---- Header row: one line, always. The brand icon, back/forward arrows and
+   the version pill share a 32px-tall row; when the row wrapped, the pill landed
+   on a second line that the row's overflow hid, so the version looked missing. ---- */
+[data-slot="sidebar-inner"] [data-t3local-vline] {
+	flex-wrap: nowrap !important;
+	align-items: center !important;
+}
+[data-slot="sidebar-inner"] [data-t3local-vhost] {
+	flex: 0 1 auto !important;
+	min-width: 0 !important;
+}
+
 /* ---- Sidebar section separators: clean horizontal dividers below the search
    bar and above the bottom icon bar, matching the dock edge colour. ---- */
 [data-slot="sidebar-inner"] > div > .w-full.shrink-0:has(button, input) {

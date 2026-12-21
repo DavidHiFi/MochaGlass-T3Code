@@ -25,9 +25,11 @@ html:not([data-t3dock-off]) [data-slot="sidebar-rail"]:hover::after {
 	opacity: 0 !important;
 }
 /* Keep the sidebar toggle button at the same inset in both expanded and
-   collapsed states so it sits cleanly inside the floating dock and never jumps. */
+   collapsed states so it sits cleanly inside the floating dock and never jumps.
+   The dock's 2px edge pushes its content down, so the toggle drops by the same
+   edge width to sit on the brand/nav icons' centre line, not the outer box's. */
 html:not([data-t3dock-off]) [data-sidebar-control] {
-	translate: var(--t3-dock-in) 0;
+	translate: var(--t3-dock-in) var(--t3-edge-w);
 }
 
 /* ---- Right dock (diff, preview, subagents panel) ---- */
@@ -133,14 +135,14 @@ html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][
 	width: 26px !important;
 	height: 26px !important;
 	border-radius: 26% !important;
-	filter: drop-shadow(0 1px 3px rgb(17 17 27 / 0.6)) drop-shadow(0 0 6px rgb(137 180 250 / 0.28)) !important;
+	filter: none !important;
 	transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease !important;
 	user-select: none !important;
 	pointer-events: none !important;
 }
 html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh]:hover > img.t3l-brand-icon {
-	transform: scale(1.08) !important;
-	filter: drop-shadow(-1px -1px 5px rgb(137 180 250 / 0.95)) drop-shadow(1px 1px 8px rgb(203 166 247 / 0.9)) brightness(1.08) !important;
+	transform: scale(1.04) !important;
+	filter: brightness(1.1) !important;
 }
 html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh]:active > img.t3l-brand-icon {
 	transform: scale(0.95) !important;
