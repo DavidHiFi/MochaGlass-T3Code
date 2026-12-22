@@ -72,6 +72,18 @@
 	max-width: 100%;
 }
 
+/* ---- Pin marker: on a pinned row the pin is the only sign the row is
+   pinned, and at 12px in the same grey as every other glyph it vanishes.
+   The pin takes the mauve accent, the unpin shown under the pointer takes
+   the warning orange so removing a pin never looks like a neutral action. ---- */
+[data-testid="sidebar-row-card"] .lucide-pin {
+	color: var(--t3-edge-focus) !important;
+	filter: drop-shadow(0 0 3px color-mix(in srgb, var(--t3-edge-focus) 55%, transparent));
+}
+[data-testid="sidebar-row-card"] .lucide-pin-off {
+	color: var(--t3-ribbon-claude-b) !important;
+}
+
 /* ---- "Working" shelf label: Mocha blue to mauve text. The id chain outweighs
    the stock colour rule on .text-info-foreground. ---- */
 @layer theme {
