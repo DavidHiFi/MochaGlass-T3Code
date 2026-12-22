@@ -46,7 +46,7 @@ The theme is one file in `%USERPROFILE%\.t3\userdata\themes\`. T3 Code keeps tha
 
 - **Enhanced update button and Settings card:** check, download and install a new release from inside T3 Code.
 - **Guard task:** `MochaGlass-Guard` re-applies the asar patches seconds after a T3 Code update.
-- **Seconds on sidebar timers:** `Working 23m 27s` in the sidebar, like the open thread shows.
+- **Seconds on sidebar timers:** `Working 23m 27s` in the sidebar, like the open thread shows. It ships as a local UI add-on (`local-ui.d`), not an asar patch.
 - **Every account in the Limits popover:** name rows with `"accountNames"` in `~/.t3/local-patches.json`.
 - **Native title bar:** the Windows title bar instead of T3's drawn one, off by default.
 - **Longer RPC budget:** slow backend calls get 60 seconds instead of 15.

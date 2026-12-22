@@ -179,17 +179,42 @@ html:not([data-t3glow-off]) [data-slot="composer-shell"] [data-slot="composer-ba
 	}
 }
 
-/* ---- Top-left Nightly version badge: clean, blazing-fast Mocha blue-to-mauve
-   animated glow & GPU-composited sheen sweep (1.35s). Off: data-t3-still / reduced motion. ---- */
-@keyframes t3-vbadge-sweep {
-	0% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
-	12% { opacity: 0.85; }
-	52% { transform: translateX(250%) skewX(-18deg); opacity: 0.85; }
-	60%, 100% { transform: translateX(250%) skewX(-18deg); opacity: 0; }
+/* ---- Version badge next to "T3 Code": one seamless slow glow, all inside the
+   pill. An outer halo gets cut off by the header row's clip, which reads as a
+   hard edge, so the glow is the pill's own edge: a conic gradient whose angle
+   turns, wrapping the colour around with no seam, plus a soft inner/outer bloom
+   that always fits the row, and a slow sheen sliding across.
+   Settings (override on html:root in a later file; delete the override to reset):
+     --t3vbadge-turn-t    one full turn of the edge      default 9s
+     --t3vbadge-sweep     one sheen cycle                default 8s
+   Off: data-t3-still / reduced motion. ---- */
+@property --t3vbadge-turn { syntax: "<angle>"; inherits: false; initial-value: 110deg; }
+html:root {
+	--t3vbadge-turn-t: 9s;
+	--t3vbadge-sweep: 8s;
 }
-@keyframes t3-vbadge-pulse {
-	0%, 100% { opacity: 0.55; }
-	50% { opacity: 1; }
+@keyframes t3-vbadge-turn { from { --t3vbadge-turn: 110deg; } to { --t3vbadge-turn: 470deg; } }
+@keyframes t3-vbadge-bloom {
+	0%, 100% {
+		box-shadow:
+			inset 0 0 6px -1px rgb(137 180 250 / 0.3),
+			inset 0 0 10px -4px rgb(203 166 247 / 0.35),
+			0 0 5px -2px rgb(137 180 250 / 0.3),
+			0 0 7px -3px rgb(203 166 247 / 0.3);
+	}
+	50% {
+		box-shadow:
+			inset 0 0 10px -1px rgb(137 180 250 / 0.55),
+			inset 0 0 16px -4px rgb(203 166 247 / 0.55),
+			0 0 8px -2px rgb(137 180 250 / 0.55),
+			0 0 10px -3px rgb(203 166 247 / 0.5);
+	}
+}
+@keyframes t3-vbadge-sweep {
+	0% { transform: translateX(-180%) skewX(-16deg); opacity: 0; }
+	8% { opacity: 0.45; }
+	40% { opacity: 0.45; }
+	52%, 100% { transform: translateX(330%) skewX(-16deg); opacity: 0; }
 }
 @layer theme {
 	html:not([data-t3glow-off]) [data-t3local-version]:not(#t3v) {
@@ -202,22 +227,26 @@ html:not([data-t3glow-off]) [data-slot="composer-shell"] [data-slot="composer-ba
 		border-radius: 999px !important;
 		padding-inline: 8px !important;
 		background:
-			linear-gradient(135deg, rgb(24 24 37 / 0.72), rgb(30 30 46 / 0.72)) padding-box,
-			linear-gradient(110deg, #89b4fa, #b4befe, #cba6f7, #89b4fa) border-box !important;
+			linear-gradient(135deg, rgb(24 24 37 / 0.82), rgb(30 30 46 / 0.82)) padding-box,
+			conic-gradient(from var(--t3vbadge-turn), #89b4fa, #b4befe, #cba6f7, #b4befe, #89b4fa) border-box !important;
 		color: #cdd6f4 !important;
-		box-shadow:
-			0 0 7px -2px rgb(137 180 250 / 0.5),
-			0 0 12px -5px rgb(203 166 247 / 0.45) !important;
+		animation:
+			t3-vbadge-turn var(--t3vbadge-turn-t) linear infinite,
+			t3-vbadge-bloom 6s cubic-bezier(0.45, 0, 0.55, 1) infinite !important;
 	}
 	html:not([data-t3glow-off]):not([data-t3-still]) [data-t3local-version]:not(#t3v)::before {
 		content: "" !important;
 		position: absolute !important;
-		inset: -2px auto -2px 0 !important;
-		width: 30% !important;
-		background: linear-gradient(90deg, transparent, rgb(137 180 250 / 0.22), rgb(245 194 231 / 0.28), transparent) !important;
+		inset: 0 auto 0 0 !important;
+		width: 42% !important;
+		background: linear-gradient(90deg, transparent, rgb(137 180 250 / 0.16), rgb(245 194 231 / 0.2), transparent) !important;
 		pointer-events: none !important;
 		will-change: transform, opacity !important;
-		animation: t3-vbadge-sweep 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) infinite !important;
+		animation: t3-vbadge-sweep var(--t3vbadge-sweep) cubic-bezier(0.45, 0, 0.25, 1) infinite !important;
+	}
+	/* Still picture: the edge holds and the sheen stops. */
+	html[data-t3-still] [data-t3local-version]:not(#t3v) {
+		animation: none !important;
 	}
 	/* Header dock: no glow of any kind. Only the plain dock edge from 30-docks. */
 	html header[data-chat-header]:not(#t3h) {
@@ -236,6 +265,9 @@ html:not([data-t3glow-off]) [data-slot="composer-shell"] [data-slot="composer-ba
 		html [data-t3local-version]:not(#t3v)::before {
 			animation: none !important;
 			display: none !important;
+		}
+		html [data-t3local-version]:not(#t3v) {
+			animation: none !important;
 		}
 	}
 }
