@@ -120,18 +120,27 @@
 }
 
 /* ---- Settings cards: rounded, edged, no square wrapper fill behind the
-   curve. ---- */
-[data-slot="settings-group"] {
+   curve. T3 nests one group inside another (a wrapper around the real card),
+   so only the inner group draws the edge; two edges with a gap read as a
+   double border. The first and last row round only their left corners: the
+   card clips the right ones when the rows run full width, and when the rows
+   sit in a left column (Providers) a rounded right corner leaves a notch. ---- */
+[data-slot="settings-group"]:has(> [data-slot="settings-group"]) {
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+[data-slot="settings-group"]:not(:has(> [data-slot="settings-group"])) {
 	overflow: hidden !important;
 	background-clip: padding-box !important;
 	border: var(--t3-edge-w) solid var(--t3-edge) !important;
 	border-radius: 12px !important;
 }
-[data-slot="settings-row"]:first-child {
-	border-radius: 12px 12px 0 0 !important;
+[data-slot="settings-group"] [data-slot="settings-row"]:first-child {
+	border-radius: 10px 0 0 0 !important;
 }
-[data-slot="settings-row"]:last-child {
-	border-radius: 0 0 12px 12px !important;
+[data-slot="settings-group"] [data-slot="settings-row"]:last-child {
+	border-radius: 0 0 0 10px !important;
 }
 
 /* ---- Switches: grey edge on the track, Mocha blue when on, and a knob

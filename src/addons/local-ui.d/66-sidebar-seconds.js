@@ -12,7 +12,8 @@
 // asar patch installed the text already ends in seconds, so both are left alone.
 //
 // Off: localStorage "t3local.sidebarSeconds" = "0" (Settings > MochaGlass).
-// v1 2026-12-22.
+// v2 2026-12-22: the fiber walk goes deeper, reads pendingProps too and accepts
+// more start-time names, because the 22 Dec T3 build moved the prop higher up.
 (() => {
 try {
 	if (window.__t3SidebarSeconds) window.__t3SidebarSeconds.stop();
@@ -20,21 +21,29 @@ try {
 	const enabled = () => localStorage.getItem(KEY) !== "0";
 	const TIMER = /^\d+(h|m|d)\b/; // the stock text, minutes and up ("27m", "1h 18m", "3d")
 	const HAS_SECS = /\d+s$/;
+	const START_KEYS = ["startedMs", "startedAt", "startMs", "startedAtMs", "start_time", "started"];
 
 	// React keeps its fiber on the DOM node under this expando; the start time
-	// sits a few components up as a prop.
+	// sits some components up as a prop.
+	function valueOf(p) {
+		if (!p || typeof p !== "object") return null;
+		for (const k of START_KEYS) {
+			const v = p[k];
+			if (typeof v === "number" && v > 0 && Number.isFinite(v)) return v;
+			if (typeof v === "string" && v) {
+				const t = new Date(v).getTime();
+				if (Number.isFinite(t)) return t;
+			}
+		}
+		return null;
+	}
 	function startOf(el) {
 		const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"));
 		if (!key) return null;
 		let f = el[key];
-		for (let depth = 0; f && depth < 12; depth++, f = f.return) {
-			const p = f.memoizedProps;
-			if (!p || typeof p !== "object") continue;
-			if (typeof p.startedMs === "number" && p.startedMs > 0) return p.startedMs;
-			if (p.startedAt) {
-				const t = new Date(p.startedAt).getTime();
-				if (Number.isFinite(t)) return t;
-			}
+		for (let depth = 0; f && depth < 40; depth++, f = f.return) {
+			const hit = valueOf(f.memoizedProps) ?? valueOf(f.pendingProps);
+			if (hit) return hit;
 		}
 		return null;
 	}

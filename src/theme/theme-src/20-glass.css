@@ -40,8 +40,8 @@ html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-
 		box-shadow: inset 0 0 0 var(--t3-edge-w) var(--t3-edge) !important;
 	}
 
-	/* Settings cards on the glass. */
-	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) [data-slot="settings-group"] {
+	/* Settings cards on the glass (only the real card, not the wrapper T3 nests around it). */
+	html[data-window-material="windhawk"]:not([data-t3glass-off]):not([data-t3local-extendedglass-off]) [data-slot="settings-group"]:not(:has(> [data-slot="settings-group"])) {
 		background-color: var(--t3-card) !important;
 		background-image: none !important;
 		-webkit-backdrop-filter: none !important;
