@@ -23,14 +23,16 @@
 	}
 	/* Notifications & toasts (anchored and viewport): deep frosted Mocha glass
 	   so background text never reads through while keeping a clean glassy sheen.
-	   Covers [data-slot="toast-popup"] (actual T3 toast card) plus legacy hooks. */
+	   Covers [data-slot="toast-popup"] (actual T3 toast card) plus legacy hooks,
+	   and .alert-glass error/info/warning/success banners (24 Dec 2026). */
 	html :is(
 		[data-slot="toast-popup"],
 		[data-slot="toast-viewport"] .dropdown-glass,
 		[data-slot="toast-viewport-anchored"] .dropdown-glass,
 		[data-slot="toast-root"],
 		[role="status"].dropdown-glass,
-		[role="alert"].dropdown-glass
+		[role="alert"].dropdown-glass,
+		.alert-glass
 	):not(#t3g) {
 		background-color: rgb(24 24 37 / 0.90) !important;
 		background-image: linear-gradient(160deg, rgb(137 180 250 / 0.06), rgb(203 166 247 / 0.04) 50%, transparent) !important;
@@ -270,13 +272,17 @@ html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose mod
 	border-radius: 6px !important;
 	color: #bac2de !important;
 }
-html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="radiogroup"] {
-	background-color: var(--t3-pop) !important;
-	border: 1px solid var(--t3-edge) !important;
-	border-radius: 8px !important;
+/* The effort list sits 8px in from the column, so the selected row's box
+   stopped short of the sides. Pull that group out to the column edges.
+   One edge, on the selected row: the group itself stays bare. */
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [data-model-picker-effort] [role="radiogroup"] {
+	margin-inline: -8px !important;
+	width: calc(100% + 16px) !important;
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
 }
 html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [role="radio"][aria-checked="true"] {
-	background-color: rgb(137 180 250 / 0.16) !important;
 	color: #cdd6f4 !important;
 }
 /* Active marquee label: clip instead of ellipsis so horizontal scrollLeft
