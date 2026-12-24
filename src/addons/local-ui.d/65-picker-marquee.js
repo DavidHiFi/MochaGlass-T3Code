@@ -17,6 +17,22 @@
 	let activeHost = null;
 	let savedTitles = [];
 	let raf = 0;
+	let rafPending = false;
+	let lastTick = 0;
+	let guard = 0;
+
+	// A hidden or occluded window throttles requestAnimationFrame to a crawl (or
+	// stops it), so the marquee would set itself up and then never move. The guard
+	// ticks by hand only when rAF has gone quiet; in a visible window rAF runs at
+	// full speed and the guard does nothing.
+	function schedule() {
+		if (rafPending) return;
+		rafPending = true;
+		raf = requestAnimationFrame((now) => {
+			rafPending = false;
+			tick(now);
+		});
+	}
 
 	function getNum(name, fallback) {
 		const v = parseFloat(getComputedStyle(root).getPropertyValue(name));
@@ -44,6 +60,11 @@
 		if (raf) {
 			cancelAnimationFrame(raf);
 			raf = 0;
+		}
+		rafPending = false;
+		if (guard) {
+			clearInterval(guard);
+			guard = 0;
 		}
 		restoreTitles();
 		if (activeEl) {
@@ -93,6 +114,7 @@
 				stopActive();
 				return;
 			}
+			lastTick = now;
 			const dt = Math.min(50, Math.max(0, now - lastT)) / 1000;
 			lastT = now;
 
@@ -123,9 +145,19 @@
 				}
 				activeEl.scrollLeft = pos;
 			}
-			raf = requestAnimationFrame(tick);
+			schedule();
 		}
-		raf = requestAnimationFrame(tick);
+		lastTick = performance.now();
+		guard = setInterval(() => {
+			if (!activeEl) {
+				clearInterval(guard);
+				guard = 0;
+				return;
+			}
+			const now = performance.now();
+			if (now - lastTick > 300) tick(now);
+		}, 150);
+		schedule();
 	}
 
 	function resolveHost(target) {
