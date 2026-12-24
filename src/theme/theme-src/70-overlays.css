@@ -272,12 +272,12 @@ html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose mod
 	border-radius: 6px !important;
 	color: #bac2de !important;
 }
-/* The effort list sits 8px in from the column, so the selected row's box
-   stopped short of the sides. Pull that group out to the column edges.
+/* The effort list sits 8px in from the column. Pull it most of the way
+   out, and leave 6px so the ticked row is not flush with the sides.
    One edge, on the selected row: the group itself stays bare. */
 html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] [data-model-picker-effort] [role="radiogroup"] {
-	margin-inline: -8px !important;
-	width: calc(100% + 16px) !important;
+	margin-inline: -2px !important;
+	width: calc(100% + 4px) !important;
 	background: transparent !important;
 	border: 0 !important;
 	border-radius: 0 !important;
