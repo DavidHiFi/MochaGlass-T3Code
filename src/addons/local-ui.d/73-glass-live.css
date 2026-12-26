@@ -222,15 +222,14 @@ html {
 	#root[data-t3-scene-frost="picker"] {
 		filter: url(#t3-picker-scene-frost) !important;
 	}
-	/* Embedded terminals, previews and media draw on their own GPU layer,
-	   which skips the scene filter on #root: sharp content ghosted straight
-	   through the open pop-up's glass. 68-popup-frost.js tags the layers the
-	   pop-up or modal actually covers; blur those directly to match. */
-	#root[data-t3-scene-frost="picker"] [data-t3-frost-layer] {
-		filter: blur(17px) saturate(1.5) !important;
-	}
-	#root[data-t3-scene-frost="modal"] [data-t3-frost-layer] {
-		filter: blur(22px) saturate(1.4) !important;
+	/* Paint-contained surfaces draw on their own GPU layer, which skips the
+	   scene filter on #root: their content stays sharp through the open
+	   pop-up's glass. 68-popup-frost.js tags the ones the pop-up or modal
+	   actually covers; dropping their containment for that moment lets the
+	   scene frost blur them exactly like every other content. */
+	#root[data-t3-scene-frost] [data-t3-frost-layer] {
+		contain: none !important;
+		content-visibility: visible !important;
 	}
 	html body[data-t3-scene-modal] [data-slot="dialog-backdrop"] {
 		background: var(--t3-scene-glass) !important;

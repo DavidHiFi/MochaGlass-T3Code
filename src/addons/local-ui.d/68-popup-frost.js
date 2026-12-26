@@ -67,25 +67,46 @@
 		}
 	}
 
-	// Embedded terminals, previews and media paint on their own GPU layer,
-	// which skips the scene filter on #root and stays sharp through the
-	// pop-up's glass. Tag the layers the frost must blur directly; CSS
-	// turns the tag into a matching blur. Untagged layers stay untouched.
+	// Paint-contained surfaces (the thread's virtualised rows carry inline
+	// "contain: layout style paint") draw on their own GPU layer and skip the
+	// scene filter on #root, so their content stays sharp through the open
+	// pop-up's glass. Tag the ones the pop-up or modal actually covers; CSS
+	// drops their containment for that moment so the scene frost blurs them
+	// exactly like every other content. Outside the pop-up the mask keeps
+	// them sharp, so no clipping is needed.
+	// The containment test reads the element's own declarations: once the tag
+	// lifts a row's containment, its computed contain reads "none", so the
+	// computed style alone would flip the tag off and on forever.
+	function ownContainment(el) {
+		if (el.hasAttribute("data-t3-frost-layer")) return true;
+		const style = el.getAttribute("style") || "";
+		if (/\bcontain\s*:/i.test(style) || /content-visibility/i.test(style)) return true;
+		const cs = getComputedStyle(el);
+		return /paint|content|strict/.test(cs.contain) || cs.contentVisibility !== "visible";
+	}
+
 	function tagEscapees() {
 		const frost = scene.dataset.t3SceneFrost || "";
+		const tagged = [...scene.querySelectorAll("[data-t3-frost-layer]")];
 		if (!frost) {
-			for (const el of scene.querySelectorAll("[data-t3-frost-layer]")) el.removeAttribute("data-t3-frost-layer");
+			for (const el of tagged) el.removeAttribute("data-t3-frost-layer");
 			return;
 		}
 		const box = frost === "picker" && picker ? picker.getBoundingClientRect() : null;
-		for (const el of scene.querySelectorAll("iframe, video, canvas, embed, object, webview")) {
+		const seen = new Set();
+		for (const el of scene.querySelectorAll("[style*='contain'], [style*='content-visibility'], [data-t3-frost-layer]")) {
+			if (!ownContainment(el)) continue;
 			let hit = true;
 			if (box) {
 				const r = el.getBoundingClientRect();
 				hit = r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top;
 			}
+			seen.add(el);
 			if (hit) el.setAttribute("data-t3-frost-layer", "");
 			else el.removeAttribute("data-t3-frost-layer");
+		}
+		for (const el of tagged) {
+			if (!seen.has(el)) el.removeAttribute("data-t3-frost-layer");
 		}
 	}
 
@@ -186,6 +207,7 @@
 
 	window.__t3PopupFrost = {
 		maskType: "rounded-flood",
+		version: "5-escapee-stable",
 		stop() {
 			portalHosts.disconnect();
 			portals.disconnect();
