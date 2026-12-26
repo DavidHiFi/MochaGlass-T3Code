@@ -16,6 +16,50 @@
 	min-width: 0 !important;
 }
 
+/* ---- Sidebar search box: mantle fill, the same grey edge as every other
+   box at rest. The blue-to-mauve gradient is a state, not the resting look:
+   it shows only under the pointer or while typing. ---- */
+[data-slot="sidebar-inner"] [data-slot="input-group"],
+[data-slot="sidebar-inner"] .relative:has(> input[type="search"]),
+[data-slot="sidebar-inner"] [data-slot="sidebar-group"]:has(input[placeholder="Search"]) div.rounded-md:has(input[placeholder="Search"]) {
+	background: linear-gradient(#181825, #181825) padding-box !important;
+	border: 2px solid var(--t3-edge) !important;
+	border-radius: 12px !important;
+	box-shadow: none !important;
+	outline: none !important;
+	background-clip: padding-box !important;
+	transition: border-color 140ms ease !important;
+}
+:is(
+	[data-slot="sidebar-inner"] [data-slot="input-group"],
+	[data-slot="sidebar-inner"] .relative:has(> input[type="search"]),
+	[data-slot="sidebar-inner"] [data-slot="sidebar-group"]:has(input[placeholder="Search"]) div.rounded-md:has(input[placeholder="Search"])
+):is(:hover, :focus-within) {
+	background:
+		linear-gradient(#181825, #181825) padding-box,
+		linear-gradient(135deg, #89b4fa, #cba6f7) border-box !important;
+	border-color: transparent !important;
+	background-clip: padding-box, border-box !important;
+}
+[data-slot="sidebar-inner"] input[type="search"],
+[data-slot="sidebar-inner"] input[placeholder="Search"] {
+	background: transparent !important;
+	background-color: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	outline: none !important;
+	color: #cdd6f4 !important;
+}
+/* Machine chip on a thread ("From T3 Code · Warden"): same wash, dark ink. */
+[data-environment-identification="pill"] {
+	background: linear-gradient(135deg, #89b4fa, #cba6f7) !important;
+	background-color: transparent !important;
+	color: #11111b !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 999px !important;
+}
+
 /* ---- Sidebar section separators: clean horizontal dividers below the search
    bar and above the bottom icon bar, matching the dock edge colour. ---- */
 [data-slot="sidebar-inner"] > div > .w-full.shrink-0:has(button, input) {
@@ -32,6 +76,7 @@
 	border: var(--t3-edge-w) solid var(--t3-edge) !important;
 	border-radius: var(--t3-row-r) !important;
 	overflow: hidden !important;
+	contain: layout style paint;
 	transition: border-color 140ms ease;
 }
 [data-testid="sidebar-row-card"]:hover,
@@ -78,16 +123,16 @@
    the warning orange so removing a pin never looks like a neutral action. ---- */
 [data-testid="sidebar-row-card"] .lucide-pin {
 	color: var(--t3-edge-focus) !important;
-	filter: drop-shadow(0 0 3px color-mix(in srgb, var(--t3-edge-focus) 55%, transparent));
 }
 [data-testid="sidebar-row-card"] .lucide-pin-off {
 	color: var(--t3-ribbon-claude-b) !important;
 }
 
-/* ---- "Working" shelf label: Mocha blue to mauve text. The id chain outweighs
-   the stock colour rule on .text-info-foreground. ---- */
+/* ---- "Working" / "Running" status labels everywhere (sidebar, subagents,
+   right panel, thread details, timeline): Mocha blue to mauve text. Scoped
+   away from SVGs so icons keep their stroke/fill. ---- */
 @layer theme {
-	html body [data-slot="sidebar-inner"] .text-info-foreground:not(#t3w):not(#t3w):not(#t3w) {
+	html body :is([data-slot="sidebar-inner"], [data-subagent-panel-row], [data-workspace-area="panel"], [data-thread-details-card], [data-workspace-area="conversation"]) :is(.text-info-foreground, .live-tool-shine):not(svg):not(#t3w):not(#t3w):not(#t3w) {
 		background-image: linear-gradient(135deg, #89b4fa, #cba6f7) !important;
 		-webkit-background-clip: text !important;
 		background-clip: text !important;
@@ -118,13 +163,27 @@
 	100% { opacity: 0; transform: translateY(190%); }
 }
 
-/* The current provider is the one icon in the row's provider stack that is
-   not greyed out. */
-[data-testid="sidebar-row-card"]:has(svg[viewBox="0 0 256 257"]:not(.grayscale, .grayscale *)) {
+/* The current provider is stamped on each row card as data-t3-prov by
+   60-glow-provider.js (avoids expensive :has(svg[viewBox]) scans on every
+   style recalc). */
+[data-testid="sidebar-row-card"][data-t3-prov="grok"],
+[data-subagent-panel-row]:has(svg[data-t3l-logo="grok"]:not(.grayscale, .grayscale *)) {
+	--t3-ribbon-a: var(--t3-ribbon-grok-a);
+	--t3-ribbon-b: var(--t3-ribbon-grok-b);
+}
+[data-testid="sidebar-row-card"][data-t3-prov="opencode"] {
+	--t3-ribbon-a: #a98bfa;
+	--t3-ribbon-b: #dcd0ff;
+}
+[data-testid="sidebar-row-card"][data-t3-prov="gemini"] {
+	--t3-ribbon-a: var(--t3-ribbon-gemini-1);
+	--t3-ribbon-b: var(--t3-ribbon-gemini-4);
+}
+[data-testid="sidebar-row-card"][data-t3-prov="claude"] {
 	--t3-ribbon-a: var(--t3-ribbon-claude-a);
 	--t3-ribbon-b: var(--t3-ribbon-claude-b);
 }
-[data-testid="sidebar-row-card"]:has(svg[viewBox="100 100 411 411"]:not(.grayscale, .grayscale *)) {
+[data-testid="sidebar-row-card"][data-t3-prov="codex"] {
 	--t3-ribbon-a: var(--t3-ribbon-codex-a);
 	--t3-ribbon-b: var(--t3-ribbon-codex-b);
 }
@@ -150,7 +209,7 @@ html:not([data-t3ribbon-off]) :is([data-testid="sidebar-row-card"], #sidebar-thr
 	pointer-events: none;
 	transition: transform var(--t3-ribbon-hover-t) var(--t3-ribbon-ease), opacity var(--t3-ribbon-hover-t) ease;
 }
-html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:has(svg[viewBox="0 0 128 128"]:not(.grayscale, .grayscale *))::before {
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"][data-t3-prov="gemini"]::before {
 	background: linear-gradient(180deg,
 		var(--t3-ribbon-gemini-1) 0 22%, var(--t3-ribbon-gemini-2) 28% 47%,
 		var(--t3-ribbon-gemini-3) 53% 72%, var(--t3-ribbon-gemini-4) 78% 100%);
@@ -171,7 +230,7 @@ html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"][aria-current="pag
 }
 /* The glint rides strictly inside the ribbon's top/bottom bounds (7px..bottom 7px)
    so it never pokes above or below the coloured bar. */
-html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:is(:hover, [aria-current="page"]) > div:first-child::before {
+html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:is([aria-label$=", Working"], [aria-label*=", Working,"], [aria-label$=", Waiting"], [aria-label*=", Waiting,"]) > div:first-child::before {
 	content: "";
 	position: absolute;
 	top: 7px;
@@ -186,11 +245,43 @@ html:not([data-t3ribbon-off]) [data-testid="sidebar-row-card"]:is(:hover, [aria-
 	animation: t3-ribbon-shimmer var(--t3-ribbon-shimmer-t) cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
+/* A soft, crisp sweep in the row's own provider colour. No chalky wash,
+   and it only runs on a row that is actually working or waiting.
+   Off: html[data-t3swoosh-off], the ribbon off, or data-t3-still. */
+@keyframes t3-row-swoosh {
+	0% { transform: translateX(-120%); }
+	100% { transform: translateX(340%); }
+}
+[data-subagent-panel-row] { position: relative; overflow: hidden !important; }
+html:not([data-t3ribbon-off]):not([data-t3swoosh-off]) :is(
+	[data-testid="sidebar-row-card"]:is([aria-label$=", Working"], [aria-label*=", Working,"], [aria-label$=", Waiting"], [aria-label*=", Waiting,"]),
+	[data-subagent-panel-row]:has(.text-info-foreground)
+)::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 44%;
+	z-index: 4;
+	pointer-events: none;
+	will-change: transform;
+	background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--t3-ribbon-a) 22%, transparent) 38%, color-mix(in srgb, var(--t3-ribbon-b) 24%, transparent) 62%, transparent 100%);
+	animation: t3-row-swoosh var(--t3-row-swoosh-t, 2.8s) cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+html:not([data-t3ribbon-off]):not([data-t3swoosh-off]) [data-testid="sidebar-row-card"][data-t3-prov="gemini"]:is([aria-label$=", Working"], [aria-label*=", Working,"], [aria-label$=", Waiting"], [aria-label*=", Waiting,"])::after {
+	background: linear-gradient(90deg, transparent 0%, rgb(66 133 244 / 0.22) 26%, rgb(234 67 53 / 0.18) 44%, rgb(251 188 5 / 0.18) 60%, rgb(52 168 83 / 0.22) 78%, transparent 100%);
+}
+
 /* Still: nothing loops (the grow-in still plays once). */
 html[data-t3-still] :is([data-testid="sidebar-row-card"], #sidebar-thread-search-results [role="option"])::before {
 	animation-iteration-count: 1 !important;
 }
 html[data-t3-still] [data-testid="sidebar-row-card"] > div:first-child::before {
+	animation: none !important;
+	display: none !important;
+}
+html[data-t3-still] :is([data-testid="sidebar-row-card"], [data-subagent-panel-row])::after {
 	animation: none !important;
 	display: none !important;
 }
@@ -200,6 +291,9 @@ html[data-t3-still] [data-testid="sidebar-row-card"] > div:first-child::before {
 		transition: none !important;
 	}
 	[data-testid="sidebar-row-card"] > div:first-child::before {
+		display: none !important;
+	}
+	:is([data-testid="sidebar-row-card"], [data-subagent-panel-row])::after {
 		display: none !important;
 	}
 }

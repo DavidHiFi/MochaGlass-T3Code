@@ -1,0 +1,110 @@
+/* Acrylic can skip backdrop-filter. Only the sidebar remains behind Wrapped. */
+[data-slot="sidebar"]:has(~ .fixed.inset-0 > .hz-root, ~ .fixed.inset-0 > .absolute.inset-0 > div > svg.wr-mark) {
+	filter: blur(18px) !important;
+}
+
+html:root button[aria-label="Wrapped 2026"] {
+	color: #b4befe !important;
+}
+
+html:root button[aria-label="Wrapped 2026"]:is(:hover, :focus-visible) {
+	background: linear-gradient(120deg, rgb(137 180 250 / 20%), rgb(203 166 247 / 20%)) !important;
+	color: #cdd6f4 !important;
+}
+
+/* Wrapped uses its own inline palette. Scope the intro to the mark's two
+   ancestors, and the story to its canvas, including the outgoing curtain. */
+html:root :is(.absolute.inset-0:has(> div > svg.wr-mark), .hz-root.hg-root) {
+	--wrapped-edge: linear-gradient(115deg, #89b4fa, #cba6f7);
+	--wrapped-glass: linear-gradient(130deg, rgb(137 180 250 / 9%), rgb(203 166 247 / 6%));
+	--contrast-foreground: #cdd6f4 !important;
+	--contrast-accent: rgb(180 190 254 / 15%) !important;
+	--primary: #b4befe !important;
+	--primary-foreground: #11111b !important;
+	--contrast-primary-foreground: #11111b !important;
+	background: var(--wrapped-glass), rgb(17 17 27 / 82%) !important;
+	backdrop-filter: blur(22px) saturate(135%) !important;
+	color: #cdd6f4 !important;
+}
+
+html:root .absolute.inset-0:has(> div > svg.wr-mark) > h1 {
+	scale: .93;
+	transform-origin: top left;
+	background: var(--wrapped-edge) !important;
+	background-clip: text !important;
+	color: transparent !important;
+}
+
+html:root svg.wr-mark { color: #b4befe !important; }
+html:root svg.wr-mirror { color: #cba6f7 !important; }
+html:root .absolute.inset-x-0:has(> div > svg.wr-mirror) {
+	background: linear-gradient(180deg, rgb(137 180 250 / 9%), transparent) !important;
+	border-top: var(--t3-edge-w) solid transparent !important;
+	border-image: var(--wrapped-edge) 1 !important;
+}
+
+/* Keep the chart cutouts opaque, even though the stage itself is glass. */
+html:root .hz-root.hg-root :is(.hz-canvas, .hg-curtain) {
+	--hg-bg: #181825 !important;
+	--hg-ink: #cdd6f4 !important;
+	--hg-dim: #bac2de !important;
+	--hg-chrome: #cdd6f4 !important;
+	--hg-accent: #89b4fa !important;
+	--contrast-ring: #cba6f7 !important;
+}
+
+html:root .hz-root.hg-root .hz-canvas {
+	background: transparent !important;
+	color: var(--hg-ink) !important;
+}
+
+html:root .hz-root.hg-root .hz-canvas:is(
+	[data-slide="families"], [data-slide="spend"], [data-slide="launches"],
+	[data-slide="hours"], [data-slide="ranking"], [data-slide="away"],
+	[data-slide="workday"], [data-slide="finale"]
+) {
+	--hg-accent: #cba6f7 !important;
+}
+
+html:root .hz-root.hg-root .hg-curtain-inner {
+	background: var(--wrapped-glass), var(--hg-bg) !important;
+}
+
+/* The share card's SVG and swatches are the actual export artwork. */
+html:root .hz-root.hg-root .hz-card {
+	box-shadow: 0 0 0 var(--t3-edge-w) #b4befe, 0 12px 36px rgb(0 0 0 / 22%) !important;
+}
+
+html:root .hz-root.hg-root .hz-themes {
+	background: rgb(17 17 27 / 72%) !important;
+	box-shadow: inset 0 0 0 var(--t3-edge-w) var(--t3-edge) !important;
+}
+
+html:root :is(.absolute.inset-0:has(> div > svg.wr-mark), .hz-root.hg-root) button {
+	background: linear-gradient(#1e1e2e, #181825) padding-box, var(--wrapped-edge) border-box !important;
+	border: var(--t3-edge-w) solid transparent !important;
+	border-radius: var(--control-radius, var(--t3-row-r)) !important;
+	box-shadow: none !important;
+	color: #cdd6f4 !important;
+}
+
+html:root .hz-root.hg-root .hz-themes button {
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 7px !important;
+}
+
+html:root :is(.absolute.inset-0:has(> div > svg.wr-mark), .hz-root.hg-root) button:is(:enabled:hover, [aria-pressed="true"]) {
+	background: var(--wrapped-edge) border-box !important;
+	color: #11111b !important;
+}
+
+html:root :is(.absolute.inset-0:has(> div > svg.wr-mark), .hz-root.hg-root) button:focus-visible {
+	outline: var(--t3-edge-w) solid #cba6f7 !important;
+	outline-offset: 2px !important;
+}
+
+html:root .hz-root.hg-root .hz-pill-prog {
+	background: var(--wrapped-edge) !important;
+	opacity: .32 !important;
+}

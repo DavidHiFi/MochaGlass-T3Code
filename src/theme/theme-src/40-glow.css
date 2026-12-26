@@ -1,26 +1,26 @@
-/* Typing-box glow, rebuilt 18 Dec 2026 on the Neon method (one shared glow,
-   five registered colour stops on <html> that blend when the agent changes).
-   The look is the approved soft breathing glow of 15 Dec.
+/* Typing-box glow. Colours: 18 Dec 2026 (five registered stops on <html> that
+   blend when the agent changes). Light: 25 Dec 2026, one soft crest that flows
+   round the box.
 
    Which agent: html[data-t3-provider] = claude | codex | gemini | opencode | other,
    written by ~\.t3\local-ui.d\60-glow-provider.js from the model picker's icon.
 
-   Speed: the stops change (and repaint) only while the agent changes, for
-   --t3glow-blend. The always-running part is the opacity of one layer that is
-   painted once: no blur, box-shadow or @property moves per frame.
+   How it sits: one soft shadow, painted once. A pulse here redrew that shadow
+   on every frame and pegged the graphics process, so nothing loops.
 
-   Stops: 1 left, 2 top, 3 right, 4 bottom, 5 the tight ring and rim light.
-   The breath layer wears 1-4 one side further round, so Google's four colours
-   travel round the box as it breathes.
+   No cut-off: each layer fades to nothing inside its own box. The typing box
+   sits 20px above the window's bottom, so the reach below is 20px.
+
+   Stops: 1 left, 2 top, 3 right, 4 bottom, 5 the rim light.
 
    Settings (override on html:root in a later file; delete the override to reset):
-     --t3glow-strength   brightest breath, 0 to 1        default 1
-     --t3glow-low        dimmest breath, 0 to 1          default 0
-     --t3glow-still      breath level when still         default 0.5
-     --t3glow-reach      halo size, up to 40px           default 30px
-     --t3glow-rim        rim width                       default 1.5px
-     --t3glow-breathe    one full breath                 default 3.6s
-     --t3glow-blend      colour blend on agent change    default 820ms
+     --t3glow-strength   brightness of the light, 0 to 1 default 0.8
+     --t3glow-still      layer level when still          default 0.5
+     --t3glow-reach      reach left, top and right       default 34px
+     --t3glow-reach-b    reach below, 20px or less       default 20px
+     --t3glow-rim        rim width                       default 2.5px
+     --t3glow-lap        one lap of the light            default 7.2s
+     --t3glow-blend      colour blend on agent change    default 760ms
      --t3glow-<agent>-1..5   each agent's five colours
    Off: html[data-t3glow-off]. Still picture: html[data-t3-still] or reduced motion. */
 
@@ -31,12 +31,12 @@
 @property --t3glow-5 { syntax: "<color>"; inherits: true; initial-value: #b4befe; }
 
 html:root {
-	--t3glow-strength: 1;
-	--t3glow-low: 0;
+	--t3glow-strength: 0.8;
 	--t3glow-still: 0.5;
-	--t3glow-reach: 30px;
+	--t3glow-reach: 34px;
+	--t3glow-reach-b: 20px;
 	--t3glow-rim: 2.5px;
-	--t3glow-breathe: 3.4s;
+	--t3glow-lap: 7.2s;
 	--t3glow-blend: 760ms;
 	--t3glow-ease: cubic-bezier(0.37, 0, 0.63, 1);
 
@@ -78,18 +78,17 @@ html:root:not([data-t3glow-off])[data-t3-provider="opencode"] {
 	--t3glow-4: var(--t3glow-opencode-4); --t3glow-5: var(--t3glow-opencode-5);
 }
 
-@keyframes t3glow-breathe {
-	from { opacity: var(--t3glow-low); }
-	to { opacity: var(--t3glow-strength); }
+@keyframes t3glow-flow {
+	from, to { opacity: calc(var(--t3glow-strength) * 0.92); }
+	50% { opacity: calc(var(--t3glow-strength) * 0.48); }
 }
 
 @layer theme {
 	html:not([data-t3glow-off]) [data-chat-composer-main-surface] { anchor-name: --t3glow-box; }
 
-	/* ::before is the steady halo, ::after the breath. Both start at the typing
-	   box itself, so an attached tab (Stash, approvals) stays outside the glow. */
-	html:root:not([data-t3glow-off]) body [data-slot="composer-shell"][data-slot="composer-shell"]::before,
-	html:root:not([data-t3glow-off]) body [data-slot="composer-shell"][data-slot="composer-shell"]::after {
+	/* The rim: a crisp edge and a tight bloom, still. Like the light, it starts at
+	   the typing box itself, so an attached tab (Stash, approvals) stays outside. */
+	html:root:not([data-t3glow-off]) body [data-slot="composer-shell"][data-slot="composer-shell"]::before {
 		content: "" !important;
 		display: block !important;
 		position: absolute !important;
@@ -100,50 +99,56 @@ html:root:not([data-t3glow-off])[data-t3-provider="opencode"] {
 		box-sizing: border-box !important;
 		border: var(--t3glow-rim) solid transparent !important;
 		border-radius: calc(16px + var(--t3glow-rim)) !important;
+		--t3glow-rl: color-mix(in srgb, var(--t3glow-1) 60%, var(--t3glow-5));
+		--t3glow-rt: color-mix(in srgb, var(--t3glow-2) 60%, var(--t3glow-5));
+		--t3glow-rr: color-mix(in srgb, var(--t3glow-3) 60%, var(--t3glow-5));
+		--t3glow-rb: color-mix(in srgb, var(--t3glow-4) 60%, var(--t3glow-5));
 		background:
 			linear-gradient(#181825, #181825) padding-box,
 			conic-gradient(from 225deg, var(--t3glow-rl), var(--t3glow-rt) 25%, var(--t3glow-rr) 50%,
 				var(--t3glow-rb) 75%, var(--t3glow-rl)) border-box !important;
+		box-shadow: 0 0 5px 0 rgb(from var(--t3glow-5) r g b / 0.22), 0 0 12px 0 rgb(from var(--t3glow-5) r g b / 0.1) !important;
 		-webkit-backdrop-filter: none !important;
 		backdrop-filter: none !important;
 		filter: none !important;
 		pointer-events: none !important;
 		transition: none !important;
-		/* Exponential three-stage falloff (tight rim bloom -> smooth mid fade ->
-		   whisper-soft outer feather) so the glow melts invisibly into the glass
-		   with no hard cutoff band above the box or at the right scrollbar edge. */
-		box-shadow:
-			0 0 6px 0 rgb(from var(--t3glow-5) r g b / 0.36),
-			-4px 0 12px -2px rgb(from var(--t3glow-hl) r g b / 0.36),
-			0 -4px 12px -2px rgb(from var(--t3glow-ht) r g b / 0.36),
-			4px 0 12px -2px rgb(from var(--t3glow-hr) r g b / 0.36),
-			0 4px 12px -2px rgb(from var(--t3glow-hb) r g b / 0.36),
-			-8px 0 calc(var(--t3glow-reach) * 0.85) -6px rgb(from var(--t3glow-hl) r g b / 0.22),
-			0 -8px calc(var(--t3glow-reach) * 0.85) -6px rgb(from var(--t3glow-ht) r g b / 0.22),
-			8px 0 calc(var(--t3glow-reach) * 0.85) -6px rgb(from var(--t3glow-hr) r g b / 0.22),
-			0 8px calc(var(--t3glow-reach) * 0.85) -6px rgb(from var(--t3glow-hb) r g b / 0.22),
-			0 0 calc(var(--t3glow-reach) * 1.2) -4px rgb(from var(--t3glow-5) r g b / 0.08) !important;
-	}
-	html:root:not([data-t3glow-off]) body [data-slot="composer-shell"][data-slot="composer-shell"]::before {
-		--t3glow-hl: var(--t3glow-1); --t3glow-ht: var(--t3glow-2); --t3glow-hr: var(--t3glow-3); --t3glow-hb: var(--t3glow-4);
-		--t3glow-rl: color-mix(in srgb, var(--t3glow-1) 60%, var(--t3glow-5));
-		--t3glow-rt: color-mix(in srgb, var(--t3glow-2) 60%, var(--t3glow-5));
-		--t3glow-rr: color-mix(in srgb, var(--t3glow-3) 60%, var(--t3glow-5));
-		--t3glow-rb: color-mix(in srgb, var(--t3glow-4) 60%, var(--t3glow-5));
-		opacity: var(--t3glow-strength) !important;
 		animation: none !important;
 	}
+
+	/* Single lightweight GPU-composited ambient glow layer (replaces 3 heavy
+	   mask-composite: intersect + 14-stop cos() layers that doubled frame time). */
 	html:root:not([data-t3glow-off]) body [data-slot="composer-shell"][data-slot="composer-shell"]::after {
-		--t3glow-hl: var(--t3glow-4); --t3glow-ht: var(--t3glow-1); --t3glow-hr: var(--t3glow-2); --t3glow-hb: var(--t3glow-3);
-		--t3glow-rl: color-mix(in srgb, var(--t3glow-4) 60%, var(--t3glow-5));
-		--t3glow-rt: color-mix(in srgb, var(--t3glow-1) 60%, var(--t3glow-5));
-		--t3glow-rr: color-mix(in srgb, var(--t3glow-2) 60%, var(--t3glow-5));
-		--t3glow-rb: color-mix(in srgb, var(--t3glow-3) 60%, var(--t3glow-5));
-		opacity: var(--t3glow-low);
-		animation: t3glow-breathe calc(var(--t3glow-breathe) / 2) ease-in-out infinite alternate !important;
-		will-change: opacity;
+		content: "" !important;
+		display: block !important;
+		position: absolute !important;
+		top: anchor(--t3glow-box top, 0px) !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		left: 0 !important;
+		width: auto !important;
+		height: auto !important;
+		z-index: -2 !important;
+		border: 0 !important;
+		border-radius: 16px !important;
+		background: none !important;
+		-webkit-mask: none !important;
+		mask: none !important;
+		box-shadow:
+			-8px 0 24px -2px color-mix(in srgb, var(--t3glow-1) 42%, transparent),
+			8px 0 24px -2px color-mix(in srgb, var(--t3glow-3) 42%, transparent),
+			0 -6px 26px -4px color-mix(in srgb, var(--t3glow-2) 34%, transparent),
+			0 6px 20px -4px color-mix(in srgb, var(--t3glow-4) 30%, transparent) !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+		filter: none !important;
+		pointer-events: none !important;
+		transition: none !important;
+		opacity: calc(var(--t3glow-strength) * 0.78);
+		animation: none !important;
+		will-change: auto;
 	}
-	/* Still picture: the laptop's idle switch, and reduced motion. */
+	/* Still picture: the laptop's idle switch, and reduced motion. An even glow. */
 	html:root[data-t3-still]:not([data-t3glow-off]) body [data-slot="composer-shell"][data-slot="composer-shell"]::after {
 		animation: none !important;
 		opacity: calc(var(--t3glow-still) * var(--t3glow-strength)) !important;
@@ -179,74 +184,145 @@ html:not([data-t3glow-off]) [data-slot="composer-shell"] [data-slot="composer-ba
 	}
 }
 
-/* ---- Version badge next to "T3 Code": one seamless slow glow, all inside the
-   pill. An outer halo gets cut off by the header row's clip, which reads as a
-   hard edge, so the glow is the pill's own edge: a conic gradient whose angle
-   turns, wrapping the colour around with no seam, plus a soft inner/outer bloom
-   that always fits the row, and a slow sheen sliding across.
+/* ---- Version pill next to "T3 Code". Calm: a quiet fill and a grey edge
+   with a faint blue-to-mauve tint. No halo, and nothing moves until the pointer is
+   on it: then the edge lights up and a soft fill wipes in from the left.
+   The whole version always shows. The header row hands the pill its real width;
+   when the sidebar is too narrow the pill moves to its own line under the
+   buttons, and the text wraps inside the pill only when even that is too narrow.
    Settings (override on html:root in a later file; delete the override to reset):
-     --t3vbadge-turn-t    one full turn of the edge      default 9s
-     --t3vbadge-sweep     one sheen cycle                default 8s
-   Off: data-t3-still / reduced motion. ---- */
-@property --t3vbadge-turn { syntax: "<angle>"; inherits: false; initial-value: 110deg; }
+     --t3vbadge-tint      edge tint at rest, 0 to 1      default 0.3
+     --t3hover-t          hover speed, pill and button   default 320ms
+     --t3vbadge-pad       space each side of the text    default 9px
+   Reduced motion: the colours still change, nothing travels. ---- */
 html:root {
-	--t3vbadge-turn-t: 9s;
-	--t3vbadge-sweep: 8s;
+	--t3vbadge-tint: 0.3;
+	--t3hover-t: 320ms;
+	--t3hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--t3vbadge-pad: 9px;
 }
-@keyframes t3-vbadge-turn { from { --t3vbadge-turn: 110deg; } to { --t3vbadge-turn: 470deg; } }
-@keyframes t3-vbadge-bloom {
-	0%, 100% {
-		box-shadow:
-			inset 0 0 6px -1px rgb(137 180 250 / 0.3),
-			inset 0 0 10px -4px rgb(203 166 247 / 0.35),
-			0 0 5px -2px rgb(137 180 250 / 0.3),
-			0 0 7px -3px rgb(203 166 247 / 0.3);
-	}
-	50% {
-		box-shadow:
-			inset 0 0 10px -1px rgb(137 180 250 / 0.55),
-			inset 0 0 16px -4px rgb(203 166 247 / 0.55),
-			0 0 8px -2px rgb(137 180 250 / 0.55),
-			0 0 10px -3px rgb(203 166 247 / 0.5);
-	}
+html:not([data-t3glow-off]) [data-slot="sidebar-inner"] > div > div:has(> [data-t3local-vline]) {
+	height: auto !important;
+	min-height: var(--workspace-topbar-height) !important;
+	padding-block: 10px !important;
 }
-@keyframes t3-vbadge-sweep {
-	0% { transform: translateX(-180%) skewX(-16deg); opacity: 0; }
-	8% { opacity: 0.45; }
-	40% { opacity: 0.45; }
-	52%, 100% { transform: translateX(330%) skewX(-16deg); opacity: 0; }
+html:not([data-t3glow-off]) [data-slot="sidebar-inner"] [data-t3local-vline] {
+	flex-wrap: wrap !important;
+	height: auto !important;
+	min-height: 32px !important;
+	padding-block: 0 !important;
+	margin-right: -6px !important;
+	gap: 6px 0 !important;
+	overflow: visible !important;
+}
+html:not([data-t3glow-off]) [data-slot="sidebar-inner"] [data-t3local-vhost] {
+	max-width: 100% !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding-left: 5px !important;
+	box-sizing: border-box !important;
+}
+@keyframes t3vbadge-shimmer {
+	0% { transform: translateX(-120%); }
+	100% { transform: translateX(340%); }
 }
 @layer theme {
 	html:not([data-t3glow-off]) [data-t3local-version]:not(#t3v) {
 		position: relative !important;
 		overflow: hidden !important;
 		display: inline-flex !important;
+		flex-wrap: nowrap !important;
+		flex-shrink: 1 !important;
 		align-items: center !important;
-		height: 18px !important;
-		border: 1px solid transparent !important;
+		gap: 0 4px !important;
+		height: 20px !important;
+		min-height: 20px !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
+		box-sizing: border-box !important;
+		border: var(--t3-edge-w, 2px) solid transparent !important;
 		border-radius: 999px !important;
-		padding-inline: 8px !important;
+		padding: 0 7px !important;
 		background:
-			linear-gradient(135deg, rgb(24 24 37 / 0.82), rgb(30 30 46 / 0.82)) padding-box,
-			conic-gradient(from var(--t3vbadge-turn), #89b4fa, #b4befe, #cba6f7, #b4befe, #89b4fa) border-box !important;
-		color: #cdd6f4 !important;
-		animation:
-			t3-vbadge-turn var(--t3vbadge-turn-t) linear infinite,
-			t3-vbadge-bloom 6s cubic-bezier(0.45, 0, 0.55, 1) infinite !important;
+			linear-gradient(rgb(24 24 37 / 0.72), rgb(24 24 37 / 0.72)) padding-box,
+			linear-gradient(90deg, #89b4fa, #cba6f7) border-box !important;
+		box-shadow: 0 0 8px rgb(137 180 250 / 0.16) !important;
+		color: #bac2de !important;
+		font-size: 10px !important;
+		line-height: 12px !important;
+		letter-spacing: -0.3px !important;
+		white-space: nowrap !important;
+		text-align: center !important;
+		transition: color 150ms ease, box-shadow 150ms ease, filter 150ms ease !important;
+		animation: none !important;
 	}
+	html:not([data-t3glow-off]) [data-t3local-version]:not(#t3v)::after {
+		content: attr(data-t3local-version) !important;
+		position: relative !important;
+		z-index: 1 !important;
+		opacity: 1 !important;
+		overflow: hidden !important;
+		text-overflow: ellipsis !important;
+	}
+	/* Catppuccin Mocha blue + mauve shimmer sweep, matching the working thread rows. */
 	html:not([data-t3glow-off]):not([data-t3-still]) [data-t3local-version]:not(#t3v)::before {
 		content: "" !important;
 		position: absolute !important;
-		inset: 0 auto 0 0 !important;
-		width: 42% !important;
-		background: linear-gradient(90deg, transparent, rgb(137 180 250 / 0.16), rgb(245 194 231 / 0.2), transparent) !important;
+		top: 0 !important;
+		bottom: 0 !important;
+		left: 0 !important;
+		width: 44% !important;
+		z-index: 0 !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		mask: none !important;
+		-webkit-mask: none !important;
+		background: linear-gradient(90deg, transparent 0%, rgb(137 180 250 / 0.30) 36%, rgb(203 166 247 / 0.34) 64%, transparent 100%) !important;
 		pointer-events: none !important;
-		will-change: transform, opacity !important;
-		animation: t3-vbadge-sweep var(--t3vbadge-sweep) cubic-bezier(0.45, 0, 0.25, 1) infinite !important;
+		opacity: 1 !important;
+		will-change: transform !important;
+		animation: t3vbadge-shimmer var(--t3-row-swoosh-t, 2.8s) cubic-bezier(0.42, 0, 0.58, 1) infinite !important;
 	}
-	/* Still picture: the edge holds and the sheen stops. */
-	html[data-t3-still] [data-t3local-version]:not(#t3v) {
-		animation: none !important;
+	html:not([data-t3glow-off]) [data-t3local-version]:hover:not(#t3v),
+	html:not([data-t3glow-off]) [data-t3local-vhost]:hover [data-t3local-version]:not(#t3v) {
+		color: #cdd6f4 !important;
+		box-shadow: 0 0 12px rgb(203 166 247 / 0.34) !important;
+		filter: brightness(1.08) !important;
+	}
+	html:not([data-t3glow-off]) [data-t3local-vhost] {
+		position: relative !important;
+	}
+
+	/* ---- Sidebar button, open or closed: smooth GPU-antialiased 2px
+	   blue-to-mauve gradient ring using padding-box/border-box (no
+	   mask-composite jaggies or inset:-1px clipping), plus crisp icon spin. ---- */
+	html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b) {
+		box-sizing: border-box !important;
+		border: 2px solid transparent !important;
+		border-radius: 999px !important;
+		background: transparent !important;
+		background-clip: padding-box !important;
+		transition: background 150ms ease, box-shadow 150ms ease !important;
+	}
+	html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b)::before,
+	html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b)::after {
+		content: none !important;
+		display: none !important;
+	}
+	html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b) > svg {
+		position: relative;
+		z-index: 1;
+		transition: rotate calc(var(--t3hover-t) * 1.6) var(--t3hover-ease);
+	}
+	html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b):hover {
+		background:
+			linear-gradient(rgb(24 24 37 / 0.92), rgb(24 24 37 / 0.92)) padding-box,
+			linear-gradient(135deg, #89b4fa, #cba6f7) border-box !important;
+		box-shadow: 0 0 8px rgb(137 180 250 / 0.25) !important;
+	}
+	html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b):hover > svg {
+		color: #cdd6f4;
+		rotate: 360deg;
 	}
 	/* Header dock: no glow of any kind. Only the plain dock edge from 30-docks. */
 	html header[data-chat-header]:not(#t3h) {
@@ -254,6 +330,10 @@ html:root {
 	}
 }
 
+/* Phone-width window: the side gaps are 12px and the bottom gap 16px. */
+@media (width < 640px) {
+	html:root { --t3glow-reach: 12px; --t3glow-reach-b: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
 	html:root { --t3glow-blend: 0ms; }
 	@layer theme {
@@ -262,12 +342,18 @@ html:root {
 			opacity: calc(var(--t3glow-still) * var(--t3glow-strength)) !important;
 			will-change: auto;
 		}
-		html [data-t3local-version]:not(#t3v)::before {
+		html:not([data-t3glow-off]) [data-t3local-version]:not(#t3v):not(#t3w)::before {
 			animation: none !important;
 			display: none !important;
 		}
-		html [data-t3local-version]:not(#t3v) {
-			animation: none !important;
+		html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b):not(#t3c)::before,
+		html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b):not(#t3c)::after {
+			transition: none !important;
+			scale: 1 !important;
+		}
+		html:not([data-t3glow-off]) [data-slot="sidebar-trigger"]:not(#t3b):not(#t3c) > svg {
+			transition: none !important;
+			rotate: none !important;
 		}
 	}
 }

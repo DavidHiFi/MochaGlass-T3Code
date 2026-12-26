@@ -1,0 +1,50 @@
+@layer theme {
+	/* T3 wraps project search and autocomplete in a second, smaller glass
+	   shell. Only the inner popup should paint the rim and clip its rows. */
+	html :is([data-slot="combobox-positioner"], [data-slot="autocomplete-positioner"]) > span {
+		background: transparent !important;
+		border: 0 !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+		border-radius: var(--t3-dock-r, 16px) !important;
+		overflow: visible !important;
+	}
+	html :is([data-slot="combobox-positioner"], [data-slot="autocomplete-positioner"]) > span::before,
+	html :is([data-slot="combobox-positioner"], [data-slot="autocomplete-positioner"]) > span::after {
+		content: none !important;
+	}
+	html :is([data-slot="combobox-popup"], [data-slot="autocomplete-popup"]) {
+		overflow: hidden !important;
+	}
+	html body :is([data-slot="combobox-popup"], [data-slot="autocomplete-popup"], [data-slot="select-popup"], [data-slot="menu-popup"], [data-slot="context-menu-popup"])[data-t3-scene-pop]:not(#t3g):not(#t3live):not(#t3d) {
+		background: var(--t3-scene-glass) border-box !important;
+		backdrop-filter: none !important;
+	}
+	/* The project name itself triggers a duplicate tooltip over the row
+	   above. Route pointer hits to the option, leaving its action buttons
+	   and keyboard behaviour intact. */
+	html [data-slot="combobox-item-content"] > span.flex-1:has(> span.line-clamp-2[aria-label]) {
+		pointer-events: none !important;
+	}
+
+	/* Measure the final footprint on the first frame. A scale transition
+	   changes the visible bounds without notifying ResizeObserver. */
+	html [data-slot="popover-popup"][aria-label="Choose model"],
+	html [data-slot="combobox-popup"],
+	html [data-slot="autocomplete-popup"],
+	html [data-slot="select-popup"],
+	html [data-slot="menu-popup"],
+	html [data-slot="context-menu-popup"],
+	html [data-slot="autocomplete-positioner"] > span,
+	html [data-slot="combobox-positioner"] > span {
+		scale: none !important;
+		translate: none !important;
+		transition-property: opacity !important;
+	}
+	html [data-slot="popover-popup"][aria-label="Choose model"] :is([role="toolbar"][aria-label="Providers"], [data-model-picker-effort], .bg-muted\/40, .bg-muted\/30):not(#t3g):not(#t3p) {
+		background: transparent !important;
+	}
+	html [data-slot="popover-popup"][aria-label="Choose model"] .flex.border-t:is(.justify-between, .flex-wrap) {
+		border-top: 0 !important;
+	}
+}

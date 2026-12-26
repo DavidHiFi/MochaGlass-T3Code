@@ -24,12 +24,42 @@ html:not([data-t3dock-off]) [data-slot="sidebar-rail"]:hover::after {
 	background-color: transparent !important;
 	opacity: 0 !important;
 }
+/* The floating dock's edge sits 8px inside the sidebar container, but the
+   drag handle is centred on the container's edge, so the resize cursor and
+   its hover line showed up 6px too far right. Slide the handle left onto the
+   dock's border. */
+html:not([data-t3dock-off]) [data-slot="sidebar-rail"] {
+	/* Stock centres it with -translate-x-1/2 on the container edge; the dock
+	   border is 8px inside that, so the cursor landed 11px too far right. */
+	transform: translateX(calc(-50%)) !important;
+}
 /* Keep the sidebar toggle button at the same inset in both expanded and
    collapsed states so it sits cleanly inside the floating dock and never jumps.
    The dock's 2px edge pushes its content down, so the toggle drops by the same
    edge width to sit on the brand/nav icons' centre line, not the outer box's. */
 html:not([data-t3dock-off]) [data-sidebar-control] {
 	translate: var(--t3-dock-in) var(--t3-edge-w);
+}
+/* The toggle is a round icon inside a square hit box, and the stock hover
+   paints a square outline ring on that box, which reads as a jagged edge
+   around the round icon. Drop the ring; 40-glow draws the smooth round
+   blue-to-mauve edge and spin. */
+html:not([data-t3dock-off]) [data-sidebar-control] button,
+html:not([data-t3dock-off]) [data-sidebar-control] button:hover,
+html:not([data-t3dock-off]) [data-sidebar-control] button:focus-visible {
+	outline: none !important;
+	box-shadow: none !important;
+}
+/* The Grok mark draws inside a smaller part of its box than the Claude mark,
+   so the rows looked uneven. Scale just the mark. The words are already the
+   same size; this keeps them that way if a later build shrinks them. */
+[data-thread-details-block-id="usage"] [data-t3l-grok-row] span.truncate {
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+[data-thread-details-block-id="usage"] svg[data-t3l-logo="grok"] {
+	transform: scale(1.23);
+	transform-origin: center;
 }
 
 /* ---- Right dock (diff, preview, subagents panel) ---- */
@@ -88,10 +118,29 @@ html:not([data-t3dock-off]) [data-workspace-titlebar-controls]:not(:has(~ [data-
 	border-radius: 999px !important;
 }
 
-/* ---- Thread details: the popup itself is an invisible frame; the card
-   inside is the solid rounded panel (its square frame showed behind the
-   card's corners). ---- */
+/* ---- Thread details. The card ends where its contents end, with the left
+   sidebar's fill, edge and corners, lined up with the header. The chat and
+   typing box stay where T3 puts them and only slide left when the column would
+   run under the card (46rem column plus the card's lane on both sides). Only
+   the canvas children move: moving the canvas would make T3 flip between
+   docked and pop-up. ---- */
 @layer theme {
+	html:not([data-t3dock-off]) [data-chat-canvas] > aside[data-thread-details-panel="inline"]:not(#t3d) {
+		right: var(--t3-gap) !important;
+	}
+	html:not([data-t3dock-off]) [data-chat-canvas]:has(> aside[data-thread-details-panel="inline"]):not(#t3d) {
+		--t3-details-lane: calc(var(--thread-details-panel-width) + var(--t3-gap) * 2);
+	}
+	html:not([data-t3dock-off]) [data-chat-canvas]:has(> aside[data-thread-details-panel="inline"]) > [data-workspace-area="conversation"] {
+		margin-right: clamp(0px, calc(46rem + var(--t3-details-lane) * 2 - 100%), var(--t3-details-lane)) !important;
+	}
+	html:not([data-t3dock-off]) [data-chat-canvas]:has(> aside[data-thread-details-panel="inline"]) > :is([data-chat-composer-overlay], .chat-banner-lane) {
+		right: clamp(0px, calc(46rem + var(--t3-details-lane) * 2 - 100%), var(--t3-details-lane)) !important;
+	}
+	/* As a pop-up (narrow window) it floats over chat text: solid, like menus. */
+	html [data-slot="popover-popup"][data-workspace-area="details"] [data-thread-details-card]:not(#t3d) {
+		background-color: var(--t3-pop) !important;
+	}
 	html [data-slot="popover-popup"][data-workspace-area="details"]:not(#t3d) {
 		background: transparent !important;
 		border: 0 !important;
@@ -136,16 +185,78 @@ html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][
 	height: 26px !important;
 	border-radius: 26% !important;
 	filter: none !important;
-	transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease !important;
+	transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease !important;
 	user-select: none !important;
 	pointer-events: none !important;
 }
 html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh]:hover > img.t3l-brand-icon {
-	transform: scale(1.04) !important;
-	filter: brightness(1.1) !important;
+	transform: rotate(360deg) scale(1.06) !important;
+	filter: brightness(1.12) !important;
 }
 html[data-t3-app-icon] [data-slot="sidebar-inner"] a[aria-label="T3 Code home"][data-t3l-enh]:active > img.t3l-brand-icon {
 	transform: scale(0.95) !important;
+}
+
+/* ---- Thread details: rice usage limit bars, Context/CPU/Memory/Disk meters,
+   and panel rows to dark Catppuccin Mocha with blue-to-mauve gradients and
+   edge-only hover (no pale stock grey tracks or white hover washes). ---- */
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"] {
+	background-color: rgb(17 17 27 / 0.86) !important;
+	border: var(--t3-edge-w, 2px) solid var(--t3-edge) !important;
+	border-radius: 10px !important;
+	overflow: hidden !important;
+	background-clip: padding-box !important;
+	transition: border-color 150ms ease, color 150ms ease !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"]:hover {
+	background:
+		linear-gradient(rgb(17 17 27 / 0.90), rgb(17 17 27 / 0.90)) padding-box,
+		linear-gradient(90deg, #89b4fa, #cba6f7) border-box !important;
+	border-color: transparent !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"] > span[aria-hidden="true"] {
+	background-color: transparent !important;
+	border-radius: 0 !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"] > span[aria-hidden="true"] > span.bg-foreground\/10 {
+	background: linear-gradient(90deg, rgb(137 180 250 / 0.24), rgb(203 166 247 / 0.34)) !important;
+	border-right: 0 !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"] > span[aria-hidden="true"] > span.bg-warning\/15 {
+	background: linear-gradient(90deg, rgb(250 179 135 / 0.22), rgb(249 226 175 / 0.30)) !important;
+	border-right: 0 !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"] > span[aria-hidden="true"] > span.bg-error\/15 {
+	background: linear-gradient(90deg, rgb(243 139 168 / 0.24), rgb(235 160 172 / 0.32)) !important;
+	border-right: 0 !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="usage"] a[href="/#/usage"] > span[aria-hidden="true"] > span.w-px {
+	border-color: rgb(180 190 254 / 0.72) !important;
+}
+
+/* Context window & CPU / Memory / Disk meters: dark crust track + Mocha blue-to-mauve bar. */
+[data-thread-details-card] :is([data-thread-details-block-id="context"], [data-thread-details-block-id="machineLoad"]) span.relative.rounded-full {
+	height: 5px !important;
+	background-color: rgb(17 17 27 / 0.85) !important;
+	box-shadow: inset 0 0 0 1px rgb(69 71 90 / 0.65) !important;
+}
+[data-thread-details-card] :is([data-thread-details-block-id="context"], [data-thread-details-block-id="machineLoad"]) span.relative.rounded-full > span.bg-muted-foreground {
+	background: linear-gradient(90deg, #89b4fa, #cba6f7) !important;
+	box-shadow: 0 0 6px rgb(137 180 250 / 0.32) !important;
+}
+[data-thread-details-card] [data-thread-details-block-id="context"] span.relative.rounded-full > span.w-px {
+	background-color: #f5c2e7 !important;
+}
+
+/* Panel interactive rows: replace pale white hover washes with dark Mocha + blue edge. */
+[data-thread-details-card] :is(button.group\/limits, .group\/details-split, [data-thread-details-compact-rows] > div > div[tabindex="0"]) {
+	border: 1.5px solid transparent !important;
+	border-radius: 10px !important;
+	transition: border-color 140ms ease !important;
+}
+[data-thread-details-card] :is(button.group\/limits, .group\/details-split, [data-thread-details-compact-rows] > div > div[tabindex="0"]):hover {
+	background-color: rgb(17 17 27 / 0.45) !important;
+	border-color: var(--t3-edge-hover) !important;
 }
 
 /* ---- Scrollbars in the right dock stop short of its rounded floor. ---- */

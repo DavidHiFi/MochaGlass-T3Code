@@ -1,0 +1,265 @@
+/* Glass & layout fixes that must update live (25 Dec 2026). The theme only
+   reloads with the window; this layer reloads on its own the moment the file
+   changes and is kept in sync by scripts/t3-look-publish.py.
+   On Windows acrylic BrowserWindows, Chromium skips CSS backdrop-filter over
+   the transparent root swapchain: floating pop-ups/menus/toasts/banners use
+   0.96 frosted Mocha glass (zero readable text bleed), while modal dialogs
+   GPU-blur #root directly behind 0.88 frosted glass. */
+@layer theme {
+	html :is(
+		[data-slot="dialog-popup"], [data-slot="alert-dialog-popup"], [data-slot="command-dialog-popup"],
+		[data-slot="menu-popup"], [data-slot="context-menu-popup"], [data-slot="popover-popup"],
+		[data-slot="combobox-popup"], [data-slot="select-popup"], [data-slot="autocomplete-popup"],
+		[data-slot="sheet-popup"], [data-slot="tooltip-popup"], [data-slot="preview-card-popup"],
+		[data-slot="hover-card-popup"], [data-slot="toast-popup"], [data-slot="toast-root"],
+		[data-slot="toast-viewport"] .dropdown-glass,
+		[data-slot="toast-viewport-anchored"] .dropdown-glass,
+		[role="status"].dropdown-glass, [role="alert"].dropdown-glass,
+		.alert-glass, [data-slot="alert"],
+		[role="dialog"], [role="menu"], [role="tooltip"]
+	):not(#sidebar-thread-search-results, [data-workspace-area="details"], [class*="--media-width"], [data-slot="media-dialog-popup"]):not(#t3g):not(#t3live) {
+		background-color: var(--t3-glass-pop-bg, rgb(24 24 37 / 0.985)) !important;
+		background-image: none !important;
+		-webkit-backdrop-filter: blur(28px) saturate(1.5) !important;
+		backdrop-filter: blur(28px) saturate(1.5) !important;
+		border: var(--t3-edge-w, 2px) solid var(--t3-edge, #45475a) !important;
+		box-shadow: var(--t3-glass-shadow, 0 18px 48px rgb(0 0 0 / 0.55)) !important;
+		background-clip: padding-box !important;
+	}
+	html :is(
+		[data-slot="dialog-popup"], [data-slot="alert-dialog-popup"], [data-slot="command-dialog-popup"]
+	):not([class*="--media-width"], [data-slot="media-dialog-popup"]):not(#t3g):not(#t3live):not(#t3d) {
+		background-color: var(--t3-glass-pop-bg, rgb(24 24 37 / 0.985)) !important;
+	}
+	/* Pop-up positioners and inner viewports never paint a square corner
+	   behind the 16px rounded pop-up shell. */
+	html [data-slot$="-positioner"]:not(#t3g):not(#t3live) {
+		background: transparent !important;
+		border: 0 !important;
+		box-shadow: none !important;
+	}
+	html :is([data-slot="popover-viewport"], [data-slot="menu-viewport"], [data-slot="combobox-viewport"], [data-slot="select-viewport"]):not(#t3g):not(#t3live) {
+		background: transparent !important;
+		border-radius: inherit !important;
+		overflow: hidden !important;
+	}
+	html [data-composer-banner-surface]::before,
+	html [data-slot="composer-banner"]::before,
+	html div.fixed.z-50 > [data-slot="composer-banner"]::before {
+		background-color: var(--t3-glass-pop-bg, rgb(24 24 37 / 0.985)) !important;
+		background-image: none !important;
+		-webkit-backdrop-filter: blur(28px) saturate(1.5) !important;
+		backdrop-filter: blur(28px) saturate(1.5) !important;
+		border: var(--t3-edge-w, 2px) solid var(--t3-edge, #45475a) !important;
+		border-radius: var(--t3-dock-r, 16px) !important;
+		box-shadow: var(--t3-glass-shadow, 0 18px 48px rgb(0 0 0 / 0.55)) !important;
+		background-clip: padding-box !important;
+	}
+	html .dialog-backdrop,
+	html [data-slot="dialog-backdrop"] {
+		background-color: rgb(17 17 27 / 0.84) !important;
+		-webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
+		backdrop-filter: blur(24px) saturate(1.4) !important;
+	}
+	html [data-slot="dialog-popup"][class*="--media-width"] :is(.rounded-lg, div:has(> img), div:has(> video)):not(#t3g):not(#t3live) {
+		background-color: #11111b !important;
+		border-radius: var(--t3-dock-r, 16px) !important;
+		overflow: hidden !important;
+		border: var(--t3-edge-w, 2px) solid var(--t3-edge, #45475a) !important;
+	}
+}
+[data-slot="settings-group"] .space-y-6.py-4:has([data-slot="settings-group"]) {
+	padding-inline: var(--t3-settings-pad-x, 16px) !important;
+}
+
+/* Sidebar search: mantle fill with the same grey edge as every other box.
+   The blue-to-mauve gradient edge is a state, not the resting look: it shows
+   only under the pointer or while typing. Hot layer so it shows without a
+   window reload. The theme source has the same rule. */
+html body [data-slot="sidebar-inner"] [data-slot="input-group"],
+html body [data-slot="sidebar-inner"] .relative:has(> input[type="search"]),
+html body [data-slot="sidebar-inner"] [data-slot="sidebar-group"]:has(input[placeholder="Search"]) div.rounded-md:has(input[placeholder="Search"]) {
+	background: linear-gradient(#181825, #181825) padding-box !important;
+	border: 2px solid var(--t3-edge, #45475a) !important;
+	border-radius: 12px !important;
+	box-shadow: none !important;
+	outline: none !important;
+	background-clip: padding-box !important;
+	transition: border-color 140ms ease !important;
+}
+html body :is(
+	[data-slot="sidebar-inner"] [data-slot="input-group"],
+	[data-slot="sidebar-inner"] .relative:has(> input[type="search"]),
+	[data-slot="sidebar-inner"] [data-slot="sidebar-group"]:has(input[placeholder="Search"]) div.rounded-md:has(input[placeholder="Search"])
+):is(:hover, :focus-within) {
+	background:
+		linear-gradient(#181825, #181825) padding-box,
+		linear-gradient(135deg, #89b4fa, #cba6f7) border-box !important;
+	border-color: transparent !important;
+	background-clip: padding-box, border-box !important;
+}
+html body [data-slot="sidebar-inner"] input[type="search"],
+html body [data-slot="sidebar-inner"] input[placeholder="Search"] {
+	background: transparent !important;
+	background-color: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	outline: none !important;
+	color: #cdd6f4 !important;
+}
+html body [data-environment-identification="pill"] {
+	background: linear-gradient(135deg, #89b4fa, #cba6f7) !important;
+	color: #11111b !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 999px !important;
+}
+
+/* Small tips match the other boxes: dark mantle fill, one 2px blue-to-mauve edge.
+   A light wash made the Scroll to end pill look faded next to the composer. */
+html body [data-scroll-to-end],
+html body [data-slot="tooltip-popup"],
+html body [role="tooltip"] {
+	background:
+		linear-gradient(#181825, #181825) padding-box,
+		linear-gradient(135deg, #89b4fa, #cba6f7) border-box !important;
+	border: 2px solid transparent !important;
+	background-clip: padding-box, border-box !important;
+	box-shadow: none !important;
+	outline: none !important;
+	color: #cdd6f4 !important;
+	overflow: hidden !important;
+}
+html body [data-scroll-to-end] {
+	border-radius: 999px !important;
+}
+html body [data-slot="tooltip-popup"],
+html body [role="tooltip"] {
+	border-radius: 12px !important;
+}
+html body [data-scroll-to-end]:hover,
+html body [data-slot="tooltip-popup"]:hover,
+html body [role="tooltip"]:hover {
+	background:
+		linear-gradient(#181825, #181825) padding-box,
+		linear-gradient(135deg, #89b4fa, #cba6f7) border-box !important;
+}
+html body [data-scroll-to-end] > :not([data-t3-frost]),
+html body [data-slot="tooltip-popup"] > :not([data-t3-frost]),
+html body [role="tooltip"] > :not([data-t3-frost]) {
+	position: relative !important;
+	z-index: 1 !important;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+/* Pop-ups keep one 2px edge. The blurred plate lives in 68-popup-frost.js.
+   Do not blur #root: that smears the whole window and still left letters readable. */
+html body :is(
+	[data-slot="dialog-popup"],
+	[data-slot="alert-dialog-popup"],
+	[data-slot="command-dialog-popup"],
+	[data-slot="popover-popup"],
+	[data-slot="menu-popup"],
+	[data-slot="context-menu-popup"],
+	[data-slot="select-popup"]
+):not([class*="--media-width"]) {
+	background-clip: border-box !important;
+	overflow: hidden !important;
+	border-radius: 16px !important;
+}
+
+/* Model picker: one outer edge. The column join must not cut the corner. */
+html body [data-slot="popover-popup"][aria-label="Choose model"] {
+	background-clip: border-box !important;
+	overflow: hidden !important;
+	border-radius: 16px !important;
+}
+html body [data-slot="popover-popup"][aria-label="Choose model"] > *,
+html body [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"],
+html body [data-slot="popover-popup"][aria-label="Choose model"] [data-model-picker-effort] {
+	background-color: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+html body [data-slot="popover-popup"][aria-label="Choose model"] :is([class*="border-r"], [class*="border-l"]) {
+	border-right-width: 0 !important;
+	border-left-width: 0 !important;
+}
+html:not([data-t3picker-off]) body [data-slot="popover-popup"][aria-label="Choose model"] [role="toolbar"][aria-label="Providers"] .bg-primary {
+	height: 1.25rem !important;
+	bottom: auto !important;
+	width: 3px !important;
+	border-radius: 999px !important;
+	box-shadow: none !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] * {
+	scrollbar-width: none !important;
+	scrollbar-gutter: auto !important;
+}
+html:not([data-t3picker-off]) [data-slot="popover-popup"][aria-label="Choose model"] *::-webkit-scrollbar {
+	width: 0 !important;
+	height: 0 !important;
+	display: none !important;
+}
+
+/* The dock tint sits over already-blurred pixels. Only an open overlay needs
+   the additional scene filter. The viewer's photo itself stays sharp. */
+html {
+	--t3-scene-glass: rgb(17 17 27 / var(--t3glass-dock, 0.48));
+}
+@layer theme {
+	#root[data-t3-scene-frost="modal"] {
+		filter: blur(var(--t3-modal-frost, 22px)) !important;
+	}
+	/* Base UI animates the anchor separately. Keep the menu and its
+	   rounded mask together without measuring on every animation frame. */
+	html body :is([data-slot="combobox-positioner"], [data-slot="autocomplete-positioner"], [data-slot="select-positioner"], [data-slot="menu-positioner"], [data-slot="context-menu-positioner"]):has([data-t3-scene-pop]):not(#t3g):not(#t3live),
+	html body [data-slot="popover-positioner"]:has([data-t3-scene-pop]):not(#t3g):not(#t3live) {
+		transition-property: none !important;
+	}
+	#root[data-t3-scene-frost="picker"] {
+		filter: url(#t3-picker-scene-frost) !important;
+	}
+	/* Embedded terminals, previews and media draw on their own GPU layer,
+	   which skips the scene filter on #root: sharp content ghosted straight
+	   through the open pop-up's glass. 68-popup-frost.js tags the layers the
+	   pop-up or modal actually covers; blur those directly to match. */
+	#root[data-t3-scene-frost="picker"] [data-t3-frost-layer] {
+		filter: blur(17px) saturate(1.5) !important;
+	}
+	#root[data-t3-scene-frost="modal"] [data-t3-frost-layer] {
+		filter: blur(22px) saturate(1.4) !important;
+	}
+	html body[data-t3-scene-modal] [data-slot="dialog-backdrop"] {
+		background: var(--t3-scene-glass) !important;
+		backdrop-filter: none !important;
+	}
+	html body[data-t3-scene-modal] [data-slot="dialog-popup"]:not([class*="--media-width"], [data-slot="media-dialog-popup"]):not(#t3g):not(#t3live):not(#t3d),
+	html body [data-slot="popover-popup"][aria-label="Choose model"][data-t3-scene-pop]:not(#t3g):not(#t3live):not(#t3d),
+	html body :is([data-slot="menu-popup"], [data-slot="context-menu-popup"])[data-t3-scene-pop]:not(#t3g):not(#t3live):not(#t3d) {
+		background: var(--t3-scene-glass) border-box !important;
+		backdrop-filter: none !important;
+	}
+	html :is([data-slot="media-dialog-popup"], [data-slot="dialog-popup"][class*="--media-width"]) [role="region"]:has(> :is(img, video)):not(#t3g):not(#t3live):not(#t3d) {
+		background: var(--t3-scene-glass) border-box !important;
+		border: 0 !important;
+		outline: var(--t3-edge-w, 2px) solid var(--t3-edge, #45475a) !important;
+		outline-offset: calc(-1 * var(--t3-edge-w, 2px)) !important;
+		border-radius: var(--t3-dock-r, 16px) !important;
+		box-shadow: var(--t3-glass-shadow) !important;
+	}
+	html :is([data-slot="media-dialog-popup"], [data-slot="dialog-popup"][class*="--media-width"]) [role="region"]:has(> :is(img, video)):focus-visible:not(#t3g):not(#t3live):not(#t3d) {
+		outline-color: var(--t3-edge-focus, #cba6f7) !important;
+	}
+}
+
+/* The app hangs Dismiss outside the toast by default. Keep it wholly inside
+   and reserve its width so the notification copy never crosses it. */
+:is([data-slot="toast-viewport"], [data-slot="toast-viewport-anchored"]) div:has(> [data-slot="toast-close"]) {
+	inset: 8px 8px auto auto !important;
+}
+:is([data-slot="toast-viewport"], [data-slot="toast-viewport-anchored"]) div:has(> [data-slot="toast-close"]) + * {
+	padding-inline-end: 40px !important;
+}
